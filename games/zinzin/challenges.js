@@ -6,22 +6,22 @@
 // (send(L)), puis donne le résultat (finish(ok, L)). Sur les autres téléphones, il affiche en direct l'état reçu
 // (update(L)), sans rien pouvoir toucher.
 
-import { h, icon } from '../../js/core/dom.js?v=1.64.0';
-import { buildAnswers as filmAnswers, ownersOf as filmOwners, judge as judgeFilm } from '../movie-posters/index.js?v=1.64.0';
-import { buildAnswers as faceAnswers, buildOwners as faceOwners, checkAnswer as checkFace } from '../faces/morceaux/answers.js?v=1.64.0';
-import { isUpright, portraitRect } from '../faces/morceaux/framing.js?v=1.64.0';
-import { buildAuthors, checkAuthor, initialsOf } from '../books/answers.js?v=1.64.0';
-import { EASY, distanceToCountry, geometry } from '../geo/geo.js?v=1.64.0';
-import { generate as makeNonogram, cluesOf, isSolved } from '../nonogram/nonogram.js?v=1.64.0';
-import { optionsFor, correctIndex, photoUrl, DOMAINS, lifespan, initials } from '../women/quiz.js?v=1.64.0';
-import { makeOptions as dogOptions, GROUPS as DOG_GROUPS, rng as seeded } from '../dogs/quiz.js?v=1.64.0';
-import { insertIndex, isRightZone, zoneLabel, THEMES as RUE_THEMES } from '../movements/frise.js?v=1.64.0';
-import { OBJECTS as MH_OBJECTS, key as mhKey, roomAt, objectMap, peopleOf, clueText, victimText, wrongPlaced } from '../mole/logic.js?v=1.64.0';
-import { generateCase } from '../mole/generator.js?v=1.64.0';
-import { avatar, furniture, walls } from '../mole/art.js?v=1.64.0';
-import { prepare as ibPrepare, push as ibPush, openPath as ibOpenPath, replay as ibReplay, initialState as ibInitial, decodeMoves as ibDecode, encodeMoves as ibEncode } from '../ice-block/logic.js?v=1.64.0';
-import { createBoard as ibBoard } from '../ice-block/board.js?v=1.64.0';
-import { randomPath, PATH_LANES, PATH_STEPS, PATH_SHOW_MS, PATH_ERRORS } from './logic.js?v=1.64.0';
+import { h, icon } from '../../js/core/dom.js?v=1.65.0';
+import { buildAnswers as filmAnswers, ownersOf as filmOwners, judge as judgeFilm } from '../movie-posters/index.js?v=1.65.0';
+import { buildAnswers as faceAnswers, buildOwners as faceOwners, checkAnswer as checkFace } from '../faces/morceaux/answers.js?v=1.65.0';
+import { isUpright, portraitRect } from '../faces/morceaux/framing.js?v=1.65.0';
+import { buildAuthors, checkAuthor, initialsOf } from '../books/answers.js?v=1.65.0';
+import { EASY, distanceToCountry, geometry } from '../geo/geo.js?v=1.65.0';
+import { generate as makeNonogram, cluesOf, isSolved } from '../nonogram/nonogram.js?v=1.65.0';
+import { optionsFor, correctIndex, photoUrl, DOMAINS, lifespan, initials } from '../women/quiz.js?v=1.65.0';
+import { makeOptions as dogOptions, GROUPS as DOG_GROUPS, rng as seeded } from '../dogs/quiz.js?v=1.65.0';
+import { insertIndex, isRightZone, zoneLabel, THEMES as RUE_THEMES } from '../movements/frise.js?v=1.65.0';
+import { OBJECTS as MH_OBJECTS, key as mhKey, roomAt, objectMap, peopleOf, clueText, victimText, wrongPlaced } from '../mole/logic.js?v=1.65.0';
+import { generateCase } from '../mole/generator.js?v=1.65.0';
+import { avatar, furniture, walls } from '../mole/art.js?v=1.65.0';
+import { prepare as ibPrepare, push as ibPush, openPath as ibOpenPath, replay as ibReplay, initialState as ibInitial, decodeMoves as ibDecode, encodeMoves as ibEncode } from '../ice-block/logic.js?v=1.65.0';
+import { createBoard as ibBoard } from '../ice-block/board.js?v=1.65.0';
+import { randomPath, PATH_LANES, PATH_STEPS, PATH_SHOW_MS, PATH_ERRORS } from './logic.js?v=1.65.0';
 
 export const CHALLENGE_GAMES = ['affiches', 'visages', 'livres', 'geoquizz', 'chemin', 'nonogramme', 'chiens', 'pionnieres', 'rue', 'murdoku', 'ice-block'];
 const TRIES = 3;          // essais des défis à réponse écrite

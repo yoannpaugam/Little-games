@@ -108,7 +108,7 @@ Un puzzle de logique en solo, sur une banquise 9 × 9, en deux modes :
 - **Passage** (80 banquises, minimum de 8 à 10 poussées) : les blocs de glace glissent jusqu'au premier obstacle (autre bloc, rocher ou bord). Il faut ouvrir un passage de cases libres entre la flèche blanche (l'entrée) et la flèche orange (la sortie). Une ligne orange trace alors le chemin.
 - **Glissade** (100 banquises, minimum de 6 à 15 poussées) : un seul cube, qui file jusqu'au premier rocher ou au bord. S'il passe sur un trou, il tombe et revient à sa place. Il faut le faire sortir par la brèche de la flèche orange, en enchaînant les butées dans le bon ordre.
 
-Annuler, Recommencer et Indice (le meilleur coup suivant, −25 points) sont en bas de l'écran, et le solveur signale les impasses. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum. Les images (banquise, blocs, rochers, trous, boutons, titres) viennent de planches générées avec Gemini, dans `games/ice-block/img/`.
+Annuler et Recommencer sont en bas de l'écran ; quand le solveur prouve une impasse, la banquise clignote en rouge. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum. Les images (banquise, blocs, rochers, trous, boutons, titres) viennent de planches générées avec Gemini, dans `games/ice-block/img/`.
 
 Les banquises Passage sont générées à l'avance par `scripts/ice-block-rooms.mjs`, qui compile et lance `scripts/ice-block-gen.c` (recherche en largeur en C) ; les banquises Glissade par `scripts/ice-block-glide.mjs`. Chaque banquise est gardée avec son minimum et une solution optimale, et `tests/ice-block.test.js` les vérifie. Le défi de Compète de zinzin est une petite banquise 8 × 8 à ouvrir en 90 s.
 
@@ -205,13 +205,13 @@ games/dogs/              Le jeu « Chiens » (trouver la race d'après la photo)
   └─ SPEC.md             Spécification fonctionnelle du jeu
 games/movements/         Le jeu « Dans la rue » (frise des mouvements sociaux), autonome
   └─ data/evenements.json  124 événements
-games/ice-block/         Le jeu « Ice-block » (blocs de glace qui glissent, passage à ouvrir), autonome
-  ├─ index.js            Vues (partie, réglages), indices, impasses, score
-  ├─ logic.js            Glissement, passage, solveur, score (testé)
-  ├─ board.js            Plateau : dessin, gestes, animations, ligne du passage (aussi pour Compète de zinzin)
-  ├─ art.js              Contour de la banquise, fissures et flèches (les blocs et rochers sont en CSS)
-  ├─ worker.js           Solveur dans un Web Worker (indices, impasses)
-  ├─ data/rooms.json     Banquises 8 × 8, 10 × 10 et défis (scripts/ice-block-rooms.mjs)
+games/ice-block/         Le jeu « Ice-block » (banquise 9 × 9, modes Passage et Glissade), autonome
+  ├─ index.js            Vues (partie, réglages), modes, impasses, score
+  ├─ logic.js            Glissement, passage, glissade et trous, solveurs, score (testé)
+  ├─ board.js            Plateau en images : gestes, animations, chute, ligne du passage (aussi pour Compète de zinzin)
+  ├─ img/                Images WebP découpées des planches Gemini (sol, bords, blocs, rochers, trous, boutons, titres)
+  ├─ worker.js           Solveur dans un Web Worker (impasses du mode Passage)
+  ├─ data/rooms.json     Banquises Passage, Glissade et défis (scripts/ice-block-rooms.mjs, scripts/ice-block-glide.mjs)
   ├─ styles.css          Styles du jeu (préfixe .ib-)
   └─ SPEC.md             Spécification fonctionnelle du jeu
 games/mole/              Le jeu « Murdoku » (enquête par déduction, grilles infinies), autonome

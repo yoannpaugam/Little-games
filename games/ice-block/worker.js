@@ -1,7 +1,7 @@
 // Ice-block : le solveur tourne ici, pour ne pas figer l'écran pendant la recherche.
 // Message reçu : { id, room, moves: [[k, d], …], limit } → réponse : { id, moves | null | undefined, aborted }
 
-import { prepare, replay, solve } from './logic.js?v=1.64.0';
+import { prepare, replay, solve } from './logic.js?v=1.65.0';
 
 self.onmessage = (e) => {
   const { id, room, moves, limit } = e.data || {};
