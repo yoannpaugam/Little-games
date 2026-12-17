@@ -3,7 +3,8 @@
 // Chaque banquise est tirée au hasard puis modifiée petit à petit tant que son minimum de poussées augmente,
 // jusqu'à entrer dans la fourchette de son niveau. Le minimum et une solution optimale sont enregistrés.
 //
-// Usage : node scripts/ice-block-rooms.mjs [niveau…]   (niveaux : 8, 10, zinzin ; tous par défaut)
+// Usage : node scripts/ice-block-rooms.mjs [niveau…]   (niveaux : passage, zinzin ; tous par défaut)
+// Le mode Glissade a son propre script : scripts/ice-block-glide.mjs.
 // Les autres niveaux du fichier existant sont gardés.
 // Option --parts=f1,f2 : construire un niveau à partir de sorties du générateur déjà enregistrées (un niveau à la fois).
 
@@ -18,8 +19,7 @@ const SRC = new URL('./ice-block-gen.c', import.meta.url).pathname;
 
 // n, minimum [de, à], nombre de banquises, blocs de glace [de, à], rochers [de, à], limite de positions
 export const PLANS = {
-  8: { n: 8, min: [5, 8], count: 120, mobile: [5, 8], fixed: [7, 11], limit: 1000000, seed: 82 },
-  10: { n: 10, min: [10, 16], count: 50, mobile: [6, 10], fixed: [10, 18], limit: 2000000, seed: 102 },
+  passage: { n: 9, min: [8, 13], count: 80, mobile: [5, 9], fixed: [8, 14], limit: 1500000, seed: 91 },
   zinzin: { n: 8, min: [3, 4], count: 40, mobile: [5, 8], fixed: [6, 9], limit: 300000, seed: 8 },
 };
 
@@ -67,7 +67,7 @@ async function build(key, bin) {
   // Progression : les banquises les plus courtes d'abord, avec un peu de mélange
   const rnd = rng(plan.seed);
   return rooms.map((r) => [r.min + rnd() * 2.5, r]).sort((a, b) => a[0] - b[0])
-    .map(([, r], i) => ({ id: `b${key}-${i + 1}`, name: ROOM_NAMES[Math.floor(rnd() * ROOM_NAMES.length)], ...r }));
+    .map(([, r], i) => ({ id: `${key === 'passage' ? 'p' : 'z'}-${i + 1}`, name: ROOM_NAMES[Math.floor(rnd() * ROOM_NAMES.length)], ...r }));
 }
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -76,7 +76,7 @@ const bin = join(tmpdir(), 'ice-block-gen');
 execFileSync('gcc', ['-O3', '-o', bin, SRC]);
 const data = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
 function save() {
-  const order = Object.keys(PLANS).filter((k) => data[k]);
+  const order = ['passage', 'glissade', 'zinzin'].filter((k) => data[k]);
   const lines = order.map((k) => `  ${JSON.stringify(k)}: [\n${data[k].map((r) => '    ' + JSON.stringify(r)).join(',\n')}\n  ]`);
   writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`);
 }

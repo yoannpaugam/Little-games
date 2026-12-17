@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1348 nodes · 3049 edges · 51 communities
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 37 edges (avg confidence: 0.83)
+- 1377 nodes · 3124 edges · 52 communities
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0230daea`
+- Built from commit: `ea9c009a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -52,31 +52,32 @@
 - Spécification Compète de zinzin
 - Spécification Dans la rue
 - Pionnières : écran de jeu, réponses et galerie
-- Ice-block : écran de jeu
+- Ice-block : écran de jeu, poussées, indices et bilan
 - Workflow GitHub « Portraits (Pionnières) »
 - Spécification Chiens
-- Ice-block : plateau, banquise et flèches
+- Ice-block : plateau en images, glissements et chute
 - Spécification Ice-block
 - Ice-block : script du catalogue des banquises
 - Chiens : écran de jeu, tirage et photos
 - Spécification Pionnières
-- Ice-block : montage du jeu et du plateau
+- Ice-block : script du catalogue Glissade
+- Ice-block : écran, modes, décor et réglages
 - Workflow GitHub « Affiches (TMDB) »
 - Workflow GitHub « Affiches (TMDB) » : relance forcée
 - Script de version (set-version.mjs)
-- Compète de zinzin : défi Ice-block
+- Consignes pour Claude (CLAUDE.md)
 
 ## God Nodes (most connected - your core abstractions)
-1. `h()` - 139 edges
+1. `h()` - 141 edges
 2. `icon()` - 71 edges
 3. `mount()` - 38 edges
-4. `mount()` - 31 edges
-5. `renderPlay()` - 31 edges
-6. `createBoard()` - 31 edges
-7. `renderPlay()` - 30 edges
-8. `mount()` - 27 edges
-9. `renderPlay()` - 27 edges
-10. `mount()` - 25 edges
+4. `renderPlay()` - 37 edges
+5. `mount()` - 31 edges
+6. `renderPlay()` - 30 edges
+7. `createBoard()` - 29 edges
+8. `mount()` - 29 edges
+9. `mount()` - 27 edges
+10. `renderPlay()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Sécurité et données (détails dans `SECURITY.md`)` --references--> `h()`  [INFERRED]
@@ -93,11 +94,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 0 thin omitted)
+## Communities (52 total, 0 thin omitted)
 
 ### Community 0 - "Affiches : écran de jeu, réponses et recherche des affiches"
 Cohesion: 0.07
-Nodes (61): BLUR, BLUR_STEPS, buildAnswers(), compact(), DEFAULT_SETTINGS, ensureStyles(), judge(), mount() (+53 more)
+Nodes (60): BLUR, BLUR_STEPS, buildAnswers(), compact(), DEFAULT_SETTINGS, ensureStyles(), judge(), mount() (+52 more)
 
 ### Community 1 - "Workflow GitHub « Morceaux historiques »"
 Cohesion: 0.08
@@ -109,7 +110,7 @@ Nodes (51): buildAuthors(), checkAuthor(), compact(), initialsOf(), isParticle()
 
 ### Community 3 - "Géoquizz : carte, distances et tirage"
 Cohesion: 0.06
-Nodes (68): angle(), cache, closestOnArc(), cross(), decodeRing(), distanceToCountry(), dot(), EASY (+60 more)
+Nodes (64): angle(), cache, closestOnArc(), cross(), decodeRing(), distanceToCountry(), dot(), EASY (+56 more)
 
 ### Community 4 - "Scripts : affiches TMDB, version et tests des catalogues"
 Cohesion: 0.11
@@ -144,8 +145,8 @@ Cohesion: 0.10
 Nodes (20): Ajouter un jeu, 🧱 Architecture (pensée pour migrer facilement), 🐕 Chiens, 🎲 Compète de zinzin, 📣 Dans la rue, 🌍 Géoquizz, 🧊 Ice-block, 👣 Le chemin (+12 more)
 
 ### Community 12 - "Dans la rue : frise, tirage et écrans (avec Visages et dom.js)"
-Cohesion: 0.12
-Nodes (39): DEFAULT_SETTINGS, drawGame(), filterEvents(), GAME_CARDS, insertIndex(), isRightZone(), MIN_POOL, rng() (+31 more)
+Cohesion: 0.07
+Nodes (61): DEFAULT_SETTINGS, drawGame(), filterEvents(), GAME_CARDS, insertIndex(), isRightZone(), MIN_POOL, rng() (+53 more)
 
 ### Community 13 - "Visages : spécification Morceaux et jeunesse"
 Cohesion: 0.15
@@ -189,7 +190,7 @@ Nodes (3): Ce que tu produis, Contraintes, Format du rapport
 
 ### Community 23 - "Visages : écran Morceaux et jeunesse"
 Cohesion: 0.08
-Nodes (60): ensureStyles(), mount(), closeSub(), openSub(), renderHome(), subCard(), subCountText(), update() (+52 more)
+Nodes (61): ensureStyles(), mount(), closeSub(), openSub(), renderHome(), subCard(), subCountText(), update() (+53 more)
 
 ### Community 24 - "Le chemin : grille, tirage du chemin et score"
 Cohesion: 0.11
@@ -213,27 +214,27 @@ Nodes (10): Différences avec le fichier d'origine, Grille et chemin, 👣 Le ch
 
 ### Community 29 - "Murdoku : plan, indices, générateur et solveur"
 Cohesion: 0.05
-Nodes (99): rng(), ART, AV, avatar(), furniture(), makeLook(), PAL, walls() (+91 more)
+Nodes (94): rng(), ART, AV, avatar(), furniture(), makeLook(), PAL, walls() (+86 more)
 
 ### Community 30 - "Compète de zinzin : plateau, règles, défis et réseau"
 Cohesion: 0.05
-Nodes (86): CHALLENGE_GAMES, faceZones(), loadCatalogs(), mountChallenge(), CID, DEFAULTS, ensureStyles(), mount() (+78 more)
+Nodes (84): GAMES, loadCatalogs(), mountChallenge(), pick(), CID, DEFAULTS, ensureStyles(), mount() (+76 more)
 
 ### Community 31 - "Spécification Murdoku"
 Cohesion: 0.15
 Nodes (12): Dessins, Génération d'une grille, 🔎 Murdoku : spécification, Navigation (URL), Niveaux, Persistance (sur l'appareil), Pistes pour la suite, Principe (+4 more)
 
 ### Community 32 - "Ice-block : règles, solveur, indices et tests"
-Cohesion: 0.12
-Nodes (29): localSolve(), pending, store, wait(), cellsOf(), DC, DIR_KEYS, DIRS (+21 more)
+Cohesion: 0.10
+Nodes (31): ask(), loadRooms(), localSolve(), pending, store, wait(), cellsOf(), DC (+23 more)
 
 ### Community 33 - "Ice-block : générateur de banquises en C"
 Cohesion: 0.20
 Nodes (20): countMobile(), door(), drawRoom(), evaluate(), irand(), isOpen(), main(), mutate() (+12 more)
 
 ### Community 34 - "Workflow GitHub « Chiens : photos »"
-Cohesion: 0.05
-Nodes (34): default, description, type, concurrency, cancel-in-progress, group, all, jobs (+26 more)
+Cohesion: 0.07
+Nodes (27): default, description, type, concurrency, cancel-in-progress, group, all, jobs (+19 more)
 
 ### Community 35 - "Spécification Compète de zinzin"
 Cohesion: 0.14
@@ -247,9 +248,9 @@ Nodes (11): Catalogue, 📣 Dans la rue : spécification, Navigation (URL), Pers
 Cohesion: 0.13
 Nodes (35): DEFAULT_SETTINGS, ensureStyles(), LETTERS, mount(), computeOrder(), later(), onKey(), portrait() (+27 more)
 
-### Community 38 - "Ice-block : écran de jeu"
-Cohesion: 0.34
-Nodes (17): ask(), persist(), renderPlay(), checkImpasse(), goTo(), hint(), restart(), say() (+9 more)
+### Community 38 - "Ice-block : écran de jeu, poussées, indices et bilan"
+Cohesion: 0.33
+Nodes (20): imgBtn(), persist(), renderPlay(), checkImpasse(), clearImpasse(), goTo(), hint(), restart() (+12 more)
 
 ### Community 39 - "Workflow GitHub « Portraits (Pionnières) »"
 Cohesion: 0.06
@@ -259,29 +260,33 @@ Nodes (39): default, description, type, force, jobs, photos, name, on (+31 more)
 Cohesion: 0.14
 Nodes (13): Catalogue, 🐕 Chiens : spécification, Fin de partie, Mauvaises réponses (niveaux), Navigation (URL), Persistance (sur l'appareil), Photos, Pistes pour la suite (+5 more)
 
-### Community 41 - "Ice-block : plateau, banquise et flèches"
-Cohesion: 0.13
-Nodes (23): arrowSVG(), cracks(), floeOutline(), pointsAttr(), seeded(), createBoard(), arrowPoint(), buzz() (+15 more)
+### Community 41 - "Ice-block : plateau en images, glissements et chute"
+Cohesion: 0.11
+Nodes (26): BUTTONS, createBoard(), arrowCenter(), buzz(), drawPath(), fit(), glideEl(), layout() (+18 more)
 
 ### Community 42 - "Spécification Ice-block"
-Cohesion: 0.12
-Nodes (15): Annuler, Recommencer, Indice, Impasse, Défi dans Compète de zinzin, Geste, Génération des banquises (à l'avance, hors de l'application), 🧊 Ice-block : spécification, La banquise (direction artistique), Navigation (URL), Niveaux (+7 more)
+Cohesion: 0.10
+Nodes (19): Annuler, Recommencer, Indice, Impasse, Défi dans Compète de zinzin, Geste, Génération des banquises (à l'avance, hors de l'application), Historique, 🧊 Ice-block : spécification, La banquise (direction artistique), Mode Glissade (+11 more)
 
 ### Community 43 - "Ice-block : script du catalogue des banquises"
-Cohesion: 0.21
-Nodes (10): initialState(), isOpen(), replay(), args, bin, build(), OUT, PLANS (+2 more)
+Cohesion: 0.19
+Nodes (9): isOpen(), prepare(), args, bin, build(), OUT, PLANS, rng() (+1 more)
 
 ### Community 44 - "Chiens : écran de jeu, tirage et photos"
-Cohesion: 0.06
-Nodes (57): Agents, Architecture, Carte du code (Graphify), Contrat d'un jeu, Little Games : consignes pour Claude, Livraison (règle de Yoann), Règles de coordination, Sécurité et données (détails dans `SECURITY.md`) (+49 more)
+Cohesion: 0.08
+Nodes (45): DEFAULT_SETTINGS, ensureStyles(), mount(), onKey(), photo(), renderBreeds(), renderEnd(), renderPlay() (+37 more)
 
 ### Community 45 - "Spécification Pionnières"
 Cohesion: 0.15
 Nodes (12): Catalogue, Compète de zinzin, Galerie, Navigation (URL), Ordre, Persistance (sur l'appareil), ♀️ Pionnières : spécification, Pistes pour la suite (+4 more)
 
-### Community 47 - "Ice-block : montage du jeu et du plateau"
-Cohesion: 0.27
-Nodes (11): ensureStyles(), loadRooms(), mount(), listen(), loadGame(), render(), renderSettings(), resetView() (+3 more)
+### Community 46 - "Ice-block : script du catalogue Glissade"
+Cohesion: 0.14
+Nodes (12): ROOM_NAMES, buckets, data, dist, int(), lines, ordered, OUT (+4 more)
+
+### Community 47 - "Ice-block : écran, modes, décor et réglages"
+Cohesion: 0.18
+Nodes (22): IMG(), mount(), decor(), listen(), loadGame(), render(), renderSettings(), resetView() (+14 more)
 
 ### Community 48 - "Workflow GitHub « Affiches (TMDB) »"
 Cohesion: 0.29
@@ -292,27 +297,27 @@ Cohesion: 0.29
 Nodes (7): default, description, type, force, on, workflow_dispatch, inputs
 
 ### Community 50 - "Script de version (set-version.mjs)"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (4): pkg, pkgPath, ROOT, walk()
 
-### Community 51 - "Compète de zinzin : défi Ice-block"
-Cohesion: 0.53
-Nodes (6): openPath(), iceChallenge(), draw(), move(), reset(), undo()
+### Community 51 - "Consignes pour Claude (CLAUDE.md)"
+Cohesion: 0.22
+Nodes (8): Agents, Architecture, Carte du code (Graphify), Contrat d'un jeu, Little Games : consignes pour Claude, Livraison (règle de Yoann), Règles de coordination, Sécurité et données (détails dans `SECURITY.md`)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `h()` connect `Chiens : écran de jeu, tirage et photos` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Géoquizz : carte, distances et tirage`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu`, `Nonogramme : grille, tirage et solveur logique`, `Ice-block : plateau, banquise et flèches`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : montage du jeu et du plateau`, `Compète de zinzin : défi Ice-block`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
-  _High betweenness centrality (0.168) - this node is a cross-community bridge._
+- **Why does `h()` connect `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Géoquizz : carte, distances et tirage`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Nonogramme : grille, tirage et solveur logique`, `Ice-block : plateau en images, glissements et chute`, `Chiens : écran de jeu, tirage et photos`, `Ice-block : écran, modes, décor et réglages`, `Consignes pour Claude (CLAUDE.md)`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
+  _High betweenness centrality (0.200) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `h()` (e.g. with `Sécurité et données (détails dans `SECURITY.md`)` and `Protections en place`) actually correct?**
   _`h()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Affiches : écran de jeu, réponses et recherche des affiches` be split into smaller, more focused modules?**
-  _Cohesion score 0.068997668997669 - nodes in this community are weakly interconnected._
-- **Why does `icon()` connect `Géoquizz : carte, distances et tirage` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu`, `Nonogramme : grille, tirage et solveur logique`, `Chiens : écran de jeu, tirage et photos`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : montage du jeu et du plateau`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _Cohesion score 0.07093253968253968 - nodes in this community are weakly interconnected._
+- **Why does `icon()` connect `Géoquizz : carte, distances et tirage` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Nonogramme : grille, tirage et solveur logique`, `Chiens : écran de jeu, tirage et photos`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : écran, modes, décor et réglages`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `Workflow GitHub « Morceaux historiques »` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `createBoard()` connect `Ice-block : plateau, banquise et flèches` to `Ice-block : règles, solveur, indices et tests`, `Ice-block : écran de jeu`, `Ice-block : script du catalogue des banquises`, `Chiens : écran de jeu, tirage et photos`, `Ice-block : montage du jeu et du plateau`, `Compète de zinzin : défi Ice-block`, `Murdoku : plan, indices, générateur et solveur`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `createBoard()` connect `Ice-block : plateau en images, glissements et chute` to `Ice-block : règles, solveur, indices et tests`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Ice-block : script du catalogue des banquises`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : écran, modes, décor et réglages`, `Murdoku : plan, indices, générateur et solveur`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `Livres : écran, réponses acceptées et tolérance aux fautes` be split into smaller, more focused modules?**
   _Cohesion score 0.05924978687127025 - nodes in this community are weakly interconnected._

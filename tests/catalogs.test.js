@@ -305,14 +305,22 @@ test('salles d’Ice-block', async () => {
   const SIDES = ['t', 'b', 'l', 'r'];
   const door = (v) => Array.isArray(v) && v.length === 2 && SIDES.includes(v[0]) && Number.isInteger(v[1]);
   const piece = (v) => Array.isArray(v) && v.length === 4 && v[0] in TYPES && Number.isInteger(v[1]) && Number.isInteger(v[2]) && (v[3] === 'h' || v[3] === 'v');
-  const rules = {
-    id: [true, (v) => SLUG.test(v)], name: [true, (v) => ROOM_NAMES.includes(v)], n: [true, (v) => v === 8 || v === 10],
-    in: [true, door], out: [true, door], min: [true, (v) => Number.isInteger(v) && v >= 3 && v <= 14],
-    sol: [true, (v) => /^\d+(\.\d+)*$/.test(v)], p: [true, (v) => Array.isArray(v) && v.length > 0 && v.every(piece)],
+  const cell = (n) => (v) => Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 0 && x < n);
+  const base = {
+    id: [true, (v) => SLUG.test(v)], name: [true, (v) => ROOM_NAMES.includes(v)],
+    in: [true, door], out: [true, door], sol: [true, (v) => /^\d+(\.\d+)*$/.test(v)],
   };
-  assert.deepEqual(Object.keys(data).sort(), ['10', '8', 'zinzin']);
+  const rules = {
+    passage: { ...base, n: [true, (v) => v === 9], min: [true, (v) => Number.isInteger(v) && v >= 8 && v <= 13], p: [true, (v) => Array.isArray(v) && v.length > 0 && v.every(piece)] },
+    zinzin: { ...base, n: [true, (v) => v === 8], min: [true, (v) => Number.isInteger(v) && v >= 3 && v <= 4], p: [true, (v) => Array.isArray(v) && v.length > 0 && v.every(piece)] },
+    glissade: {
+      ...base, kind: [true, (v) => v === 'glide'], n: [true, (v) => v === 9], min: [true, (v) => Number.isInteger(v) && v >= 6 && v <= 15],
+      rocks: [true, (v) => Array.isArray(v) && v.length > 0 && v.every(cell(9))], holes: [true, (v) => Array.isArray(v) && v.every(cell(9))],
+    },
+  };
+  assert.deepEqual(Object.keys(data).sort(), ['glissade', 'passage', 'zinzin']);
   for (const [k, rooms] of Object.entries(data)) {
-    assert.ok(rooms.length >= 20, `${k} : trop peu de salles`);
-    assert.deepEqual(checkEntries(rooms, rules, `ice-block ${k}`), []);
+    assert.ok(rooms.length >= 20, `${k} : trop peu de banquises`);
+    assert.deepEqual(checkEntries(rooms, rules[k], `ice-block ${k}`), []);
   }
 });

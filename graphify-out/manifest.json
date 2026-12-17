@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "games/faces/index.js": {
-    "mtime": 1797538002.5737867,
-    "seen": 1797538006.6596103,
-    "ast_hash": "48d5c2f02c102448636040aa5ef69a92",
+    "mtime": 1797542457.8388028,
+    "seen": 1797542461.4833646,
+    "ast_hash": "d034b7662f898ca0b78bb58d7c2d2d5d",
     "semantic_hash": ""
   },
   "games/movie-posters/data/films.json": {
@@ -30,27 +30,27 @@
     "semantic_hash": ""
   },
   "games/movie-posters/index.js": {
-    "mtime": 1797538002.5897868,
-    "seen": 1797538006.6596642,
-    "ast_hash": "54e108028f9beea5233121609876b383",
+    "mtime": 1797542457.8588028,
+    "seen": 1797542461.483413,
+    "ast_hash": "ddd65e098b6302fb53cfe004b62a8999",
     "semantic_hash": ""
   },
   "games/movie-posters/posters.js": {
-    "mtime": 1797538002.5897868,
-    "seen": 1797538006.6596658,
-    "ast_hash": "ac7c0320c7635933bbc1c363a37a853d",
+    "mtime": 1797542457.8588028,
+    "seen": 1797542461.4834144,
+    "ast_hash": "9f6b9f182491635835624a42eabc02d3",
     "semantic_hash": ""
   },
   "games/registry.js": {
-    "mtime": 1797538002.5897868,
-    "seen": 1797538006.659679,
-    "ast_hash": "07631c598afbe34fa7d07d06aa116938",
+    "mtime": 1797542457.862803,
+    "seen": 1797542461.4834254,
+    "ast_hash": "f156d27f6af0bea87aa092b09d9f1196",
     "semantic_hash": ""
   },
   "js/app.js": {
-    "mtime": 1797538002.6097867,
-    "seen": 1797538006.6596944,
-    "ast_hash": "5bd459da9b95b435b85d5860e40c39a4",
+    "mtime": 1797542457.878803,
+    "seen": 1797542461.483442,
+    "ast_hash": "98a7a85d263a4b8d1463764f7709447c",
     "semantic_hash": ""
   },
   "js/core/dom.js": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797538002.6097867,
-    "seen": 1797538006.6596994,
-    "ast_hash": "6abdca4dce21f8228ca6a0dbfb759b22",
+    "mtime": 1797542457.878803,
+    "seen": 1797542461.4834518,
+    "ast_hash": "da713d913aedc06b3dbf302d34119697",
     "semantic_hash": ""
   },
   "scripts/fetch-posters.mjs": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "tests/catalogs.test.js": {
-    "mtime": 1797533436.4358463,
-    "seen": 1797538006.6597154,
-    "ast_hash": "c49ce40c0731171c01dcfe24e4c2e275",
+    "mtime": 1797542150.701391,
+    "seen": 1797542461.4834723,
+    "ast_hash": "209e0b4580f0f65a95d676640e405acd",
     "semantic_hash": ""
   },
   "tests/fuzzy.test.js": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797537877.5514002,
-    "seen": 1797538006.6597438,
-    "ast_hash": "5fb0d44aa5f390c5b6cd21fcd6f8ecf7",
+    "mtime": 1797542452.3581836,
+    "seen": 1797542461.4835067,
+    "ast_hash": "00cf1dc7461e9ef7f4a1e5b4e0e542fb",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797538002.6057868,
-    "seen": 1797538006.6597593,
-    "ast_hash": "472ff4faca48d6872f159e639f4a81a5",
+    "mtime": 1797542457.878803,
+    "seen": 1797542461.483525,
+    "ast_hash": "79607525a5cdd0b11f388154f72518b5",
     "semantic_hash": ""
   },
   "scripts/celeb-quiz-builder.py": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "games/faces/morceaux/answers.js": {
-    "mtime": 1797538002.5737867,
-    "seen": 1797538006.6596122,
-    "ast_hash": "66454f94f1f41383d0734bb9ec10ffc2",
+    "mtime": 1797542457.8388028,
+    "seen": 1797542461.4833665,
+    "ast_hash": "d5a707bd6ea6d7f1bd293bc1a7a3c335",
     "semantic_hash": ""
   },
   "games/faces/morceaux/data/jeunesse.json": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "games/faces/morceaux/index.js": {
-    "mtime": 1797538002.5817866,
-    "seen": 1797538006.6596184,
-    "ast_hash": "55a5de266806af99fd475d36a5bb59cd",
+    "mtime": 1797542457.846803,
+    "seen": 1797542461.4833717,
+    "ast_hash": "30e5f1888b3fd0cbf40ee707d91d3552",
     "semantic_hash": ""
   },
   "scripts/jeunesse-seed.json": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "games/books/answers.js": {
-    "mtime": 1797538002.5697868,
-    "seen": 1797538006.6595917,
-    "ast_hash": "ebc9913fba23664b1fa36769bec3dfb9",
+    "mtime": 1797542457.826803,
+    "seen": 1797542461.4833412,
+    "ast_hash": "87f1dc37d684e220aa744c45fc093284",
     "semantic_hash": ""
   },
   "games/books/data/livres.json": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "games/books/index.js": {
-    "mtime": 1797538002.5697868,
-    "seen": 1797538006.6595955,
-    "ast_hash": "b07874a8e19c7206b4a29b57cc3f028e",
+    "mtime": 1797542457.830803,
+    "seen": 1797542461.4833453,
+    "ast_hash": "e8443394e4976b2d1feecc8c810163a3",
     "semantic_hash": ""
   },
   "tests/books.test.js": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "games/geo/index.js": {
-    "mtime": 1797538002.5817866,
-    "seen": 1797538006.6596267,
-    "ast_hash": "6d9682751e1a0b43b126bae114132096",
+    "mtime": 1797542457.850803,
+    "seen": 1797542461.483381,
+    "ast_hash": "065139c1616f6e5c2edad09601fdfd52",
     "semantic_hash": ""
   },
   "tests/geo.test.js": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "games/path/index.js": {
-    "mtime": 1797538002.5897868,
-    "seen": 1797538006.659675,
-    "ast_hash": "6f0728d5caece252cf8c3aa4a1045721",
+    "mtime": 1797542457.8588028,
+    "seen": 1797542461.483421,
+    "ast_hash": "e91cded8554596524ca2aaa8b23e5336",
     "semantic_hash": ""
   },
   "games/path/path.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "games/nonogram/index.js": {
-    "mtime": 1797538002.5897868,
-    "seen": 1797538006.6596694,
-    "ast_hash": "b8cf1a2278c768a269a65fcc8fef475e",
+    "mtime": 1797542457.8588028,
+    "seen": 1797542461.4834173,
+    "ast_hash": "f7a51cd8631f9bfa77d830ee2053143f",
     "semantic_hash": ""
   },
   "games/nonogram/nonogram.js": {
@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "games/zinzin/challenges.js": {
-    "mtime": 1797538002.5937867,
-    "seen": 1797538006.6596878,
-    "ast_hash": "54a0aa125807e8c7e20fb983ff2a5b76",
+    "mtime": 1797542457.862803,
+    "seen": 1797542461.483435,
+    "ast_hash": "4d997142a0decb1eea2c2a8bda2b2991",
     "semantic_hash": ""
   },
   "games/zinzin/index.js": {
-    "mtime": 1797538002.5937867,
-    "seen": 1797538006.659689,
-    "ast_hash": "be59908442857b8182ac32f4b846053e",
+    "mtime": 1797542457.862803,
+    "seen": 1797542461.4834368,
+    "ast_hash": "491e0dcb291980d6e778044df7240e10",
     "semantic_hash": ""
   },
   "games/zinzin/logic.js": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "games/dogs/index.js": {
-    "mtime": 1797538002.5697868,
-    "seen": 1797538006.6596024,
-    "ast_hash": "078062fe19177729483a7de3053fda29",
+    "mtime": 1797542457.8348029,
+    "seen": 1797542461.4833527,
+    "ast_hash": "78732f53f4e19f623b52cd32b3c8b4f4",
     "semantic_hash": ""
   },
   "games/dogs/quiz.js": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "games/women/index.js": {
-    "mtime": 1797538002.5937867,
-    "seen": 1797538006.659683,
-    "ast_hash": "297747ee413a54519202ce271fef394a",
+    "mtime": 1797542457.862803,
+    "seen": 1797542461.4834306,
+    "ast_hash": "55b59ffc18292c661f7ad8207ff0cc39",
     "semantic_hash": ""
   },
   "games/women/quiz.js": {
@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "games/movements/index.js": {
-    "mtime": 1797538002.5857868,
-    "seen": 1797538006.6596577,
-    "ast_hash": "6f3a40f36b767a0a87f58fed86b9867f",
+    "mtime": 1797542457.8548028,
+    "seen": 1797542461.4834063,
+    "ast_hash": "6849d5e6d2b74cee959d5c262937eddc",
     "semantic_hash": ""
   },
   "tests/rue.test.js": {
@@ -1782,9 +1782,9 @@
     "semantic_hash": ""
   },
   "games/mole/index.js": {
-    "mtime": 1797538002.5857868,
-    "seen": 1797538006.6596498,
-    "ast_hash": "8d50ecf53563af97dafb0ef9289fa959",
+    "mtime": 1797542457.8548028,
+    "seen": 1797542461.483399,
+    "ast_hash": "f2ca1d2afb1d33a68f6ba5e2befd816c",
     "semantic_hash": ""
   },
   "games/mole/logic.js": {
@@ -1800,9 +1800,9 @@
     "semantic_hash": ""
   },
   "games/mole/generator.js": {
-    "mtime": 1797538002.5857868,
-    "seen": 1797538006.6596477,
-    "ast_hash": "c279180bdf028a04ef11ed6ae913a67a",
+    "mtime": 1797542457.8548028,
+    "seen": 1797542461.4833977,
+    "ast_hash": "63d685a9385821e7064d925a488da1ef",
     "semantic_hash": ""
   },
   "tests/murdoku.test.js": {
@@ -1847,46 +1847,40 @@
     "ast_hash": "86da6351bbc5c98caeec6c78b40cf145",
     "semantic_hash": ""
   },
-  "games/ice-block/art.js": {
-    "mtime": 1797534667.1415884,
-    "seen": 1797538006.65963,
-    "ast_hash": "5d07da625becbddd10c373ef50da739a",
-    "semantic_hash": ""
-  },
   "games/ice-block/board.js": {
-    "mtime": 1797538002.5817866,
-    "seen": 1797538006.6596317,
-    "ast_hash": "1cdbcfdb487e0ae26cac9477e0dc4a40",
+    "mtime": 1797542457.850803,
+    "seen": 1797542461.483384,
+    "ast_hash": "ab47f822e23b920adde5201e931e10ab",
     "semantic_hash": ""
   },
   "games/ice-block/data/rooms.json": {
-    "mtime": 1797537872.033779,
-    "seen": 1797538006.6596332,
-    "ast_hash": "fea31721ea778431c8b21f8d25fa3463",
+    "mtime": 1797542156.7382045,
+    "seen": 1797542461.4833856,
+    "ast_hash": "6f8469f3c054885510826460b7681fd9",
     "semantic_hash": ""
   },
   "games/ice-block/index.js": {
-    "mtime": 1797538002.5817866,
-    "seen": 1797538006.6596353,
-    "ast_hash": "f4ded41c2142b6aeb7e893f65b1c7ba7",
+    "mtime": 1797542457.850803,
+    "seen": 1797542461.4833875,
+    "ast_hash": "8c64cbf023573c1ca777a0f61464de0e",
     "semantic_hash": ""
   },
   "games/ice-block/logic.js": {
-    "mtime": 1797537872.050932,
-    "seen": 1797538006.659637,
-    "ast_hash": "f1b7b4cac27861bd085c1fee6e2fce3a",
+    "mtime": 1797541958.3638775,
+    "seen": 1797542461.483389,
+    "ast_hash": "e6cb9ca243b0aa41d3c8d1eddf486516",
     "semantic_hash": ""
   },
   "games/ice-block/styles.css": {
-    "mtime": 1797534929.548546,
-    "seen": 1797538006.659639,
-    "ast_hash": "45df14a4ed2507a6329e9f976201c8a4",
+    "mtime": 1797542115.2587826,
+    "seen": 1797542461.4833906,
+    "ast_hash": "6cb0459b988d5cc9e8f0b88ef6e6c0c7",
     "semantic_hash": ""
   },
   "games/ice-block/worker.js": {
-    "mtime": 1797538002.5857868,
-    "seen": 1797538006.6596406,
-    "ast_hash": "4ca0a5b55a0e8aa3749d5d3110183407",
+    "mtime": 1797542457.8548028,
+    "seen": 1797542461.483392,
+    "ast_hash": "f2bd9e6dd28359c24554f6ec776b4071",
     "semantic_hash": ""
   },
   "games/mole/styles.css": {
@@ -1938,21 +1932,351 @@
     "semantic_hash": ""
   },
   "scripts/ice-block-rooms.mjs": {
-    "mtime": 1797537871.3175125,
-    "seen": 1797538006.6597087,
-    "ast_hash": "8167004941d55c38b339dcf82871c506",
+    "mtime": 1797541958.3690817,
+    "seen": 1797542461.483466,
+    "ast_hash": "7d39d9bbee2abcea2c266a9a90c71119",
     "semantic_hash": ""
   },
   "tests/ice-block.test.js": {
-    "mtime": 1797534826.8615768,
-    "seen": 1797538006.6597195,
-    "ast_hash": "d0114691a3b69b7b5fbd78ba8e59c1eb",
+    "mtime": 1797542206.2795177,
+    "seen": 1797542461.4834769,
+    "ast_hash": "9324fdb1e679643e7aa3e8fd591de878",
     "semantic_hash": ""
   },
   "games/ice-block/SPEC.md": {
-    "mtime": 1797537872.0534601,
-    "seen": 1797538006.6597517,
-    "ast_hash": "4bb91024a11d39d8854fad261c1a9343",
+    "mtime": 1797542452.356743,
+    "seen": 1797542461.483515,
+    "ast_hash": "387b94ee851bc3cc08e7a74297244bec",
+    "semantic_hash": ""
+  },
+  "scripts/ice-block-glide.mjs": {
+    "mtime": 1797541821.118765,
+    "seen": 1797542461.483464,
+    "ast_hash": "1b889e63b97ac4ec6c23381a295535a7",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/arrow-in.webp": {
+    "mtime": 1797541849.8427668,
+    "seen": 1797542461.483526,
+    "ast_hash": "5d40cd09bf278ca88cdddf832f78f7a3",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/arrow-out.webp": {
+    "mtime": 1797541850.3587668,
+    "seen": 1797542461.4835277,
+    "ast_hash": "3c4d0c8cb2f53e753c122fc4532a5aac",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-annuler-off.webp": {
+    "mtime": 1797541856.8947673,
+    "seen": 1797542461.4835286,
+    "ast_hash": "00594faf99439f4f93f6606263e04b54",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-annuler-on.webp": {
+    "mtime": 1797541854.746767,
+    "seen": 1797542461.4835298,
+    "ast_hash": "cd1bc33b97ceb475e83a165bb6d6e1d5",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-annuler.webp": {
+    "mtime": 1797541852.754767,
+    "seen": 1797542461.4835312,
+    "ast_hash": "f2ac35fcab6825f2776ab824da908ec9",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-indice-off.webp": {
+    "mtime": 1797541858.1267672,
+    "seen": 1797542461.483533,
+    "ast_hash": "ad024346bc54576cce09806900dc510b",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-indice-on.webp": {
+    "mtime": 1797541856.246767,
+    "seen": 1797542461.4835339,
+    "ast_hash": "04632c7d8c975038b470998e2584e561",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-indice.webp": {
+    "mtime": 1797541854.046767,
+    "seen": 1797542461.4835348,
+    "ast_hash": "a4893725b77d1c6f49f6a3986b95d197",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-recommencer-off.webp": {
+    "mtime": 1797541857.4867673,
+    "seen": 1797542461.4835355,
+    "ast_hash": "1fa148adef8fd5d0975b66cef1b8c418",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-recommencer-on.webp": {
+    "mtime": 1797541855.526767,
+    "seen": 1797542461.4835367,
+    "ast_hash": "aeaee2e98c2b78b39ee78d772f269d83",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/btn-recommencer.webp": {
+    "mtime": 1797541853.386767,
+    "seen": 1797542461.4835377,
+    "ast_hash": "38a1494f8e8a351f3fcff039d94d39f5",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/chunk1.webp": {
+    "mtime": 1797541846.3867667,
+    "seen": 1797542461.4835384,
+    "ast_hash": "69b5f6a8057958091fde1866014afa77",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/corner-bl.webp": {
+    "mtime": 1797541848.7747667,
+    "seen": 1797542461.483539,
+    "ast_hash": "92b3d357be164bce95afe4356d69a5aa",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/corner-br.webp": {
+    "mtime": 1797541849.0947666,
+    "seen": 1797542461.4835403,
+    "ast_hash": "352727a7b77555d6f0d35a4cad9b446c",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/corner-tl.webp": {
+    "mtime": 1797541848.0947666,
+    "seen": 1797542461.4835413,
+    "ast_hash": "a88f18dfd653784537a5ed7a040d3855",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/corner-tr.webp": {
+    "mtime": 1797541848.4627666,
+    "seen": 1797542461.4835422,
+    "ast_hash": "646e19faeec793a16d60c4dcf12eb0de",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/cube1.webp": {
+    "mtime": 1797541846.5107665,
+    "seen": 1797542461.4835486,
+    "ast_hash": "3ffa7a0cbd88b958c64a5b4c9f01184f",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/edge-b.webp": {
+    "mtime": 1797541847.2507665,
+    "seen": 1797542461.4835496,
+    "ast_hash": "d395221cd8a90eb72e3b6a71a314ff17",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/edge-l.webp": {
+    "mtime": 1797541847.5107665,
+    "seen": 1797542461.4835508,
+    "ast_hash": "2fe55b9bb64f4f46f10192848ed01b62",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/edge-r.webp": {
+    "mtime": 1797541847.7427666,
+    "seen": 1797542461.4835517,
+    "ast_hash": "efdefb9fe2117fabbae1b1d89d8b90c5",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/edge-t.webp": {
+    "mtime": 1797541846.9947667,
+    "seen": 1797542461.4835525,
+    "ast_hash": "e52afcf6714d8ee4dfc7bd8c7588fe52",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/floe1.webp": {
+    "mtime": 1797541844.6067665,
+    "seen": 1797542461.4835536,
+    "ast_hash": "8694b1dcb2e897eb83dc09142113286f",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/floe2.webp": {
+    "mtime": 1797541845.3387666,
+    "seen": 1797542461.4835544,
+    "ast_hash": "4a88626b327bde3f3c1f7d7f8aa7936e",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/floe4.webp": {
+    "mtime": 1797541846.0987666,
+    "seen": 1797542461.4835553,
+    "ast_hash": "83f756e62387f29af39b87e3a0d17a5e",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/floor.webp": {
+    "mtime": 1797541846.7347665,
+    "seen": 1797542461.483556,
+    "ast_hash": "ac93bd74873002770ecb162e6df1efc6",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/gap-b.webp": {
+    "mtime": 1797541849.5467668,
+    "seen": 1797542461.4835572,
+    "ast_hash": "c1cd8333e7a0fa37a54cf0b7115790b9",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/gap-r.webp": {
+    "mtime": 1797541849.2947667,
+    "seen": 1797542461.483558,
+    "ast_hash": "a8623691b4a36fc8a43876d846c0d4f0",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/hole1.webp": {
+    "mtime": 1797541868.9067678,
+    "seen": 1797542461.4835587,
+    "ast_hash": "e222dbe93137d145f0d188d615033c3e",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/hole2.webp": {
+    "mtime": 1797541869.578768,
+    "seen": 1797542461.4835596,
+    "ast_hash": "e839817fa67ce9e238e2a43e42c0983f",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/hole3.webp": {
+    "mtime": 1797541870.214768,
+    "seen": 1797542461.4835606,
+    "ast_hash": "f6056703d1165e72bfe8cbc1df544ee6",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/hole4.webp": {
+    "mtime": 1797541870.898768,
+    "seen": 1797542461.4835613,
+    "ast_hash": "6420802c5391f7c9927908f80bb85aa9",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice1a.webp": {
+    "mtime": 1797541858.5427673,
+    "seen": 1797542461.4835622,
+    "ast_hash": "6456b0f64c36fc7c44c5a9bcf75b0a67",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice1b.webp": {
+    "mtime": 1797541858.9507673,
+    "seen": 1797542461.4835632,
+    "ast_hash": "7107592313e460039a8513161042446c",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice2h.webp": {
+    "mtime": 1797541859.8707674,
+    "seen": 1797542461.4835641,
+    "ast_hash": "bc5e541766cb0886eac494dbee2c40d6",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice2v.webp": {
+    "mtime": 1797541860.6467674,
+    "seen": 1797542461.4835649,
+    "ast_hash": "05188bc429a41e7cb320b0ba1489834f",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice3h.webp": {
+    "mtime": 1797541861.6587675,
+    "seen": 1797542461.4835658,
+    "ast_hash": "a85716e5e7d0ee38e4bc0c292fbebe71",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ice3v.webp": {
+    "mtime": 1797541862.6987674,
+    "seen": 1797542461.4835668,
+    "ast_hash": "a8bfc142ee0bdb334135bb7ed59e8b95",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/logo.webp": {
+    "mtime": 1797541852.0987668,
+    "seen": 1797542461.4835677,
+    "ast_hash": "ae14d83e86c7ebbb0b552f19eb7ae1a2",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/ripple.webp": {
+    "mtime": 1797541873.7187681,
+    "seen": 1797542461.4835687,
+    "ast_hash": "4a685f8c50e00b400d36868f922827f8",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock1a.webp": {
+    "mtime": 1797541863.2587676,
+    "seen": 1797542461.4835694,
+    "ast_hash": "2f8924ede3558d956decf2ce8ff86751",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock1b.webp": {
+    "mtime": 1797541863.7307675,
+    "seen": 1797542461.4835703,
+    "ast_hash": "b3d31ddd6eb486a0623439aab21f5c4e",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock1c.webp": {
+    "mtime": 1797541864.2507677,
+    "seen": 1797542461.4835715,
+    "ast_hash": "2c23c0dd16091d4bd49f4c9f4d1ef1eb",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock1d.webp": {
+    "mtime": 1797541864.7387676,
+    "seen": 1797542461.4835722,
+    "ast_hash": "70fe90d6fecb46c8f1d3d6255f90c044",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock2h.webp": {
+    "mtime": 1797541865.5787678,
+    "seen": 1797542461.4835732,
+    "ast_hash": "042626ebff0c523f0fb656313636fc49",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock2h2.webp": {
+    "mtime": 1797541866.4987679,
+    "seen": 1797542461.4835744,
+    "ast_hash": "7ac5e21e827707aabae853cc219a5392",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock2v.webp": {
+    "mtime": 1797541867.3947678,
+    "seen": 1797542461.4835753,
+    "ast_hash": "eee0889ba945a14148a8f57aa8cd5a10",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/rock2v2.webp": {
+    "mtime": 1797541868.194768,
+    "seen": 1797542461.4835763,
+    "ast_hash": "70378ff073e4a2d139a47e6043ab9e5c",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/sea.webp": {
+    "mtime": 1797541843.6987665,
+    "seen": 1797542461.4835775,
+    "ast_hash": "ac1aca1a15040adc304930f8e68e3126",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/sink1.webp": {
+    "mtime": 1797541871.590768,
+    "seen": 1797542461.483579,
+    "ast_hash": "0de87d4de701b3a9c7538dcaac62662a",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/sink2.webp": {
+    "mtime": 1797541872.4347682,
+    "seen": 1797542461.4835796,
+    "ast_hash": "fe820f44b78a551e178fd1a1cda326cc",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/sink3.webp": {
+    "mtime": 1797541873.0867682,
+    "seen": 1797542461.4835806,
+    "ast_hash": "ddfcd844a3a66baf5c94bd82cce7e3db",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/title-impasse.webp": {
+    "mtime": 1797541876.7667685,
+    "seen": 1797542461.4835818,
+    "ast_hash": "4bc4a97c602bb99c50bf6d4b85c808bd",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/title-reglages.webp": {
+    "mtime": 1797541878.0707684,
+    "seen": 1797542461.4835825,
+    "ast_hash": "2dc917ccae08077bcdaba90743b092e9",
+    "semantic_hash": ""
+  },
+  "games/ice-block/img/title-win.webp": {
+    "mtime": 1797541875.5547683,
+    "seen": 1797542461.4835835,
+    "ast_hash": "1e0d1ea673fb96477271cc1971c2db39",
     "semantic_hash": ""
   }
 }

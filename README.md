@@ -15,7 +15,7 @@ Application web **100 % statique** (HTML + CSS + JavaScript, sans framework ni b
 | ♀️ Pionnières | `games/women/` | ✅ jouable |
 | 📣 Dans la rue | `games/movements/` | ✅ jouable |
 | 🔎 Murdoku | `games/mole/` | ✅ jouable (grilles infinies) |
-| 🧊 Ice-block | `games/ice-block/` | ✅ jouable (banquise, 2 niveaux vérifiés par un solveur) |
+| 🧊 Ice-block | `games/ice-block/` | ✅ jouable (banquise 9 × 9, modes Passage et Glissade vérifiés par un solveur) |
 | 🎲 Compète de zinzin | `games/zinzin/` | ✅ jouable (1 ou plusieurs téléphones) |
 
 ---
@@ -104,15 +104,13 @@ Une enquête par déduction, à grilles infinies. Une victime a été retrouvée
 
 ## 🧊 Ice-block
 
-Un puzzle de logique en solo, sur une banquise. Les blocs de glace glissent : un bloc poussé file en ligne droite jusqu'au premier obstacle (autre bloc, rocher ou bord), sans pouvoir s'arrêter avant. Il faut ouvrir un passage de cases libres entre la flèche blanche (l'entrée) et la flèche orange (la sortie), avec le moins de poussées possible. Une ligne orange trace alors le chemin.
+Un puzzle de logique en solo, sur une banquise 9 × 9, en deux modes :
+- **Passage** (80 banquises, minimum de 8 à 10 poussées) : les blocs de glace glissent jusqu'au premier obstacle (autre bloc, rocher ou bord). Il faut ouvrir un passage de cases libres entre la flèche blanche (l'entrée) et la flèche orange (la sortie). Une ligne orange trace alors le chemin.
+- **Glissade** (100 banquises, minimum de 6 à 15 poussées) : un seul cube, qui file jusqu'au premier rocher ou au bord. S'il passe sur un trou, il tombe et revient à sa place. Il faut le faire sortir par la brèche de la flèche orange, en enchaînant les butées dans le bon ordre.
 
-2 niveaux :
-- Facile 8 × 8 : 120 banquises, minimum de 5 à 8 poussées ;
-- Difficile 10 × 10 : 50 banquises, minimum de 10 poussées ou plus.
+Annuler, Recommencer et Indice (le meilleur coup suivant, −25 points) sont en bas de l'écran, et le solveur signale les impasses. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum. Les images (banquise, blocs, rochers, trous, boutons, titres) viennent de planches générées avec Gemini, dans `games/ice-block/img/`.
 
-Annuler, Recommencer et Indice (le meilleur coup suivant, −25 points) sont en bas de l'écran, et le solveur signale les impasses. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum.
-
-Les banquises sont générées à l'avance par `scripts/ice-block-rooms.mjs`, qui compile et lance `scripts/ice-block-gen.c` (recherche en largeur en C). Chaque banquise est gardée avec son minimum et une solution optimale, et `tests/ice-block.test.js` les vérifie. Le défi de Compète de zinzin est une petite banquise 8 × 8 à ouvrir en 90 s.
+Les banquises Passage sont générées à l'avance par `scripts/ice-block-rooms.mjs`, qui compile et lance `scripts/ice-block-gen.c` (recherche en largeur en C) ; les banquises Glissade par `scripts/ice-block-glide.mjs`. Chaque banquise est gardée avec son minimum et une solution optimale, et `tests/ice-block.test.js` les vérifie. Le défi de Compète de zinzin est une petite banquise 8 × 8 à ouvrir en 90 s.
 
 ## 🎲 Compète de zinzin
 
