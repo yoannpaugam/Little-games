@@ -6,14 +6,14 @@
 //   ctx.navigate : (...path) => change l'URL du jeu
 //   ctx.home     : () => retour à l'accueil
 
-import { h, icon } from '../../js/core/dom.js?v=1.63.0';
-import { createStore } from '../../js/core/storage.js?v=1.63.0';
+import { h, icon } from '../../js/core/dom.js?v=1.64.0';
+import { createStore } from '../../js/core/storage.js?v=1.64.0';
 import {
   MODES, TYPES, prepare, push, openPath, replay, solve, scoreOf, starsOf, initialState,
   decodeMoves, encodeMoves, stateKey, trajectory, glide, solveGlide, replayGlide,
   HINT_COST, EXTRA_COST, SCORE_MAX, SCORE_MIN,
-} from './logic.js?v=1.63.0';
-import { createBoard, ensureBoardStyles } from './board.js?v=1.63.0';
+} from './logic.js?v=1.64.0';
+import { createBoard, ensureBoardStyles } from './board.js?v=1.64.0';
 
 // Format 3 (1.63.0) : deux modes (Passage et Glissade) sur des banquises 9 × 9, nouveau catalogue.
 // Les parties et les résultats des catalogues précédents ne correspondent plus : on les efface. Les réglages restent.

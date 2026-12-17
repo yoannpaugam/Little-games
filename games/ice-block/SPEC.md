@@ -41,7 +41,8 @@ Un **seul cube de glace** part de la flèche blanche. On le fait glisser dans un
 - Toutes les images viennent de **planches générées par Yoann avec Gemini** (fond magenta), découpées et nettoyées (détourage, teintes violettes ramenées au bleu), puis enregistrées en WebP dans `img/` (54 images, 440 Ko).
 - **Mer** : texture d'eau sombre répétée, avec des plaques de glace et un petit cube qui dérivent lentement autour (décor).
 - **Banquise** : une couronne de bord (4 coins, 4 bords) autour de 9 × 9 cases de sol, avec une grille fine par-dessus. Les flèches sont posées **sur les cases de bord** les plus proches, dans une brèche, pour que la banquise reste centrée sur le téléphone.
-- **Blocs de glace** (Passage) de 1, 2 ou 3 cases ; **rochers** de 1 case (4 dessins) ou 2 cases ; **trous** (4 dessins) ; animation de chute en 4 images (le cube s'enfonce, puis des ronds dans l'eau).
+- **Blocs de glace** (Passage) de 1, 2 ou 3 cases ; **rochers** de 1 case (4 dessins) ou 2 cases.
+- **Trous** (4 dessins, depuis la 1.64.0) : chaque trou est une **case de sol complète**, avec le trou creusé dedans (tranche de glace visible sur la paroi, fissures jusqu'aux bords, petits éclats). Elle remplace la case de sol, à la même taille, pour que le trou fasse partie de la banquise au lieu d'être posé dessus. Animation de chute en 4 cases (le cube bascule, s'enfonce, disparaît, puis des ronds dans l'eau).
 - **Flèche d'entrée** blanche, **flèche de sortie** orange (#FF9A3C).
 - **Titres en image** : logo « Ice-block », « Niveau réussi ! », « Impasse », « Réglages ».
 - **Boutons dessinés** Annuler, Recommencer, Indice, chacun avec un état pressé et un état désactivé.
