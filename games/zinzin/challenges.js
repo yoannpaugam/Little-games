@@ -6,22 +6,24 @@
 // (send(L)), puis donne le résultat (finish(ok, L)). Sur les autres téléphones, il affiche en direct l'état reçu
 // (update(L)), sans rien pouvoir toucher.
 
-import { h, icon } from '../../js/core/dom.js?v=1.60.0';
-import { buildAnswers as filmAnswers, ownersOf as filmOwners, judge as judgeFilm } from '../movie-posters/index.js?v=1.60.0';
-import { buildAnswers as faceAnswers, buildOwners as faceOwners, checkAnswer as checkFace } from '../faces/morceaux/answers.js?v=1.60.0';
-import { isUpright, portraitRect } from '../faces/morceaux/framing.js?v=1.60.0';
-import { buildAuthors, checkAuthor, initialsOf } from '../books/answers.js?v=1.60.0';
-import { EASY, distanceToCountry, geometry } from '../geo/geo.js?v=1.60.0';
-import { generate as makeNonogram, cluesOf, isSolved } from '../nonogram/nonogram.js?v=1.60.0';
-import { optionsFor, correctIndex, photoUrl, DOMAINS, lifespan, initials } from '../women/quiz.js?v=1.60.0';
-import { makeOptions as dogOptions, GROUPS as DOG_GROUPS, rng as seeded } from '../dogs/quiz.js?v=1.60.0';
-import { insertIndex, isRightZone, zoneLabel, THEMES as RUE_THEMES } from '../movements/frise.js?v=1.60.0';
-import { OBJECTS as MH_OBJECTS, key as mhKey, roomAt, objectMap, peopleOf, clueText, victimText, wrongPlaced } from '../mole/logic.js?v=1.60.0';
-import { generateCase } from '../mole/generator.js?v=1.60.0';
-import { avatar, furniture, walls } from '../mole/art.js?v=1.60.0';
-import { randomPath, PATH_LANES, PATH_STEPS, PATH_SHOW_MS, PATH_ERRORS } from './logic.js?v=1.60.0';
+import { h, icon } from '../../js/core/dom.js?v=1.61.0';
+import { buildAnswers as filmAnswers, ownersOf as filmOwners, judge as judgeFilm } from '../movie-posters/index.js?v=1.61.0';
+import { buildAnswers as faceAnswers, buildOwners as faceOwners, checkAnswer as checkFace } from '../faces/morceaux/answers.js?v=1.61.0';
+import { isUpright, portraitRect } from '../faces/morceaux/framing.js?v=1.61.0';
+import { buildAuthors, checkAuthor, initialsOf } from '../books/answers.js?v=1.61.0';
+import { EASY, distanceToCountry, geometry } from '../geo/geo.js?v=1.61.0';
+import { generate as makeNonogram, cluesOf, isSolved } from '../nonogram/nonogram.js?v=1.61.0';
+import { optionsFor, correctIndex, photoUrl, DOMAINS, lifespan, initials } from '../women/quiz.js?v=1.61.0';
+import { makeOptions as dogOptions, GROUPS as DOG_GROUPS, rng as seeded } from '../dogs/quiz.js?v=1.61.0';
+import { insertIndex, isRightZone, zoneLabel, THEMES as RUE_THEMES } from '../movements/frise.js?v=1.61.0';
+import { OBJECTS as MH_OBJECTS, key as mhKey, roomAt, objectMap, peopleOf, clueText, victimText, wrongPlaced } from '../mole/logic.js?v=1.61.0';
+import { generateCase } from '../mole/generator.js?v=1.61.0';
+import { avatar, furniture, walls } from '../mole/art.js?v=1.61.0';
+import { prepare as ibPrepare, push as ibPush, openPath as ibOpenPath, replay as ibReplay, initialState as ibInitial, decodeMoves as ibDecode, encodeMoves as ibEncode } from '../ice-block/logic.js?v=1.61.0';
+import { createBoard as ibBoard } from '../ice-block/board.js?v=1.61.0';
+import { randomPath, PATH_LANES, PATH_STEPS, PATH_SHOW_MS, PATH_ERRORS } from './logic.js?v=1.61.0';
 
-export const CHALLENGE_GAMES = ['affiches', 'visages', 'livres', 'geoquizz', 'chemin', 'nonogramme', 'chiens', 'pionnieres', 'rue', 'murdoku'];
+export const CHALLENGE_GAMES = ['affiches', 'visages', 'livres', 'geoquizz', 'chemin', 'nonogramme', 'chiens', 'pionnieres', 'rue', 'murdoku', 'ice-block'];
 const TRIES = 3;          // essais des défis à réponse écrite
 const GEO_COUNT = 3;      // Géoquizz : 3 pays à placer…
 const GEO_TOTAL_KM = 3000; // … réussi si l'écart total reste inférieur ou égal à 3 000 km
@@ -68,6 +70,10 @@ const LOADERS = {
   async rue() {
     const events = await json('../movements/data/evenements.json');
     return { events: new Map(events.map((e) => [e.id, e])), ids: events.map((e) => e.id) };
+  },
+  async 'ice-block'() { // petites salles 8 × 8 (minimum de 3 ou 4 poussées), réservées aux défis
+    const rooms = (await json('../ice-block/data/rooms.json')).zinzin || [];
+    return { rooms: new Map(rooms.map((r) => [r.id, r])), ids: rooms.map((r) => r.id) };
   },
   async pionnieres() {
     const women = await json('../women/data/femmes.json');
@@ -362,6 +368,7 @@ const KINDS = {
   chiens: dogChallenge,
   rue: rueChallenge,
   murdoku: murdokuChallenge,
+  'ice-block': iceChallenge,
 };
 
 // ---------------------------------------------------------------- Livres : nom de l'auteur à trous
@@ -1059,5 +1066,49 @@ function murdokuChallenge(body, foot, ch, api, L0) {
     reveal() { over = true; draw(); },
     summary() { const m = cs.suspects.find((s) => s.id === cs.murderer); return `La taupe : ${m.name}`; },
     timeout() { api.finish(false, L); },
+  };
+}
+
+// ---------------------------------------------------------------- Ice-block : ouvrir le passage dans une petite salle
+// Réussi dès que le passage est ouvert, quel que soit le nombre de poussées. L = { m } (poussées codées « k*4+d »).
+function iceChallenge(body, foot, ch, api, L0) {
+  const room = D['ice-block']?.rooms.get(ch.p.id);
+  if (!room) return pathChallenge(body, foot, { ...ch, p: { path: randomPath() } }, api, null);
+  let moves = ibDecode(L0?.m);
+  let busy = false;
+  const board = ibBoard(room, { interactive: api.active, haptics: () => true, onIntent: (k, d) => move(k, d) });
+  const P = board.P;
+  let state = ibReplay(P, moves) || ibInitial(P);
+  body.append(h('div.zz-ib-wrap', board.el));
+  const count = h('span.zz-ib-count');
+  const undoBtn = api.active ? h('button.zz-btn', { type: 'button', onclick: () => undo() }, 'Annuler') : null;
+  const resetBtn = api.active ? h('button.zz-btn', { type: 'button', onclick: () => reset() }, 'Recommencer') : null;
+  foot.append(h('p.zz-msg', api.active ? 'Ouvre un passage jusqu’à la sortie.' : 'Les meubles glissent jusqu’au premier obstacle.'),
+    h('div.zz-foot-row', count, undoBtn, resetBtn));
+  const L = () => ({ m: ibEncode(moves) });
+  function draw() { count.textContent = `${moves.length} poussée${moves.length > 1 ? 's' : ''}`; }
+  async function move(k, d) {
+    if (!api.active || api.done || busy || k == null) return;
+    const t = ibPush(P, state, k, d);
+    if (!t) { board.shake(k, d); return; }
+    busy = true;
+    const from = state;
+    state = t; moves.push([k, d]); draw();
+    api.send(L());
+    await board.slide(k, from, t);
+    busy = false;
+    const way = ibOpenPath(P, state);
+    if (way && !api.done) { api.finish(true, L()); board.drawPath(way, 1200); }
+  }
+  function undo() { if (busy || api.done || !moves.length) return; moves.pop(); state = ibReplay(P, moves); board.render(state); draw(); api.send(L()); }
+  function reset() { if (busy || api.done) return; moves = []; state = ibInitial(P); board.render(state); draw(); api.send(L()); }
+  board.render(state);
+  requestAnimationFrame(() => board.fit());
+  draw();
+  return {
+    update(Lr) { moves = ibDecode(Lr?.m); state = ibReplay(P, moves) || ibInitial(P); board.render(state); draw(); },
+    reveal(ok) { const way = ibOpenPath(P, state); if (ok && way) board.drawPath(way, 800); undoBtn && (undoBtn.disabled = true); resetBtn && (resetBtn.disabled = true); },
+    timeout() { api.finish(false, L()); },
+    destroy() { board.destroy(); },
   };
 }

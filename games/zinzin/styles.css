@@ -303,6 +303,9 @@
 
 /* Nonogramme 5 × 5 */
 .zz-nono-wrap { width: 100cqw; height: 100cqh; display: grid; place-items: center; }
+/* Ice-block : le plateau (styles dans games/ice-block/styles.css) remplit la zone du défi */
+.zz-ib-wrap { width: 100cqw; height: 100cqh; display: grid; place-items: center; overflow: hidden; }
+.zz-ib-count { margin-right: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .zz-nono {
   --c: min(100cqw / (var(--n) + 1.4), 100cqh / (var(--n) + 1.6), 64px);
   display: grid; grid-template-columns: calc(var(--c) * 1.4) repeat(var(--n), var(--c)); grid-template-rows: calc(var(--c) * 1.6) repeat(var(--n), var(--c));
