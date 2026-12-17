@@ -6,14 +6,14 @@
 //   ctx.navigate : (...path) => change l'URL du jeu
 //   ctx.home     : () => retour à l'accueil
 
-import { h, icon } from '../../js/core/dom.js?v=1.64.0';
-import { createStore } from '../../js/core/storage.js?v=1.64.0';
+import { h, icon } from '../../js/core/dom.js?v=1.65.0';
+import { createStore } from '../../js/core/storage.js?v=1.65.0';
 import {
-  MODES, TYPES, prepare, push, openPath, replay, solve, scoreOf, starsOf, initialState,
+  MODES, prepare, push, openPath, replay, solve, scoreOf, starsOf, initialState,
   decodeMoves, encodeMoves, stateKey, trajectory, glide, solveGlide, replayGlide,
-  HINT_COST, EXTRA_COST, SCORE_MAX, SCORE_MIN,
-} from './logic.js?v=1.64.0';
-import { createBoard, ensureBoardStyles } from './board.js?v=1.64.0';
+  EXTRA_COST, SCORE_MAX, SCORE_MIN,
+} from './logic.js?v=1.65.0';
+import { createBoard, ensureBoardStyles } from './board.js?v=1.65.0';
 
 // Format 3 (1.63.0) : deux modes (Passage et Glissade) sur des banquises 9 × 9, nouveau catalogue.
 // Les parties et les résultats des catalogues précédents ne correspondent plus : on les efface. Les réglages restent.
@@ -28,7 +28,6 @@ const store = createStore('ice-block', {
 const V = new URL(import.meta.url).search;
 const IMG = (name) => new URL(`./img/${name}.webp${V}`, import.meta.url).href;
 const IMPASSE_LIMIT = 150000; // positions examinées après chaque poussée pour prouver une impasse (Passage)
-const HINT_LIMIT = 300000;    // positions examinées pour un indice hors de la solution enregistrée (Passage)
 
 let catalog = null;
 async function loadRooms() {
@@ -121,7 +120,7 @@ export function mount(container, ctx) {
   function decor() {
     return h('div.ib-decor', { 'aria-hidden': 'true' },
       h('img.d1', { src: IMG('floe1'), alt: '' }), h('img.d2', { src: IMG('floe2'), alt: '' }),
-      h('img.d3', { src: IMG('chunk1'), alt: '' }), h('img.d4', { src: IMG('floe4'), alt: '' }), h('img.d5', { src: IMG('cube1'), alt: '' }));
+      h('img.d5', { src: IMG('cube1'), alt: '' }));
   }
 
   // ---------------------------------------------------------------- vue : partie
@@ -177,13 +176,11 @@ export function mount(container, ctx) {
     const counter = h('span.ib-count', { 'aria-live': 'polite' });
     const info = h('div.ib-info', h('span.ib-room', `${room.name} · n° ${g.idx + 1}`), counter);
     const boardBox = h('div.ib-boardbox', board.el);
-    const msg = h('p.ib-msg', { 'aria-live': 'polite' });
-    const hintBadge = h('b.ib-badge');
+    // Messages lus seulement par les lecteurs d'écran (l'écran garde toute la place pour la banquise)
+    const msg = h('p.ib-sr', { 'aria-live': 'polite' });
     const undoBtn = imgBtn('annuler', 'Annuler', () => undo());
     const restartBtn = imgBtn('recommencer', 'Recommencer', () => restart());
-    const hintBtn = imgBtn('indice', 'Indice', () => hint());
-    hintBtn.append(hintBadge);
-    const tools = h('div.ib-tools', undoBtn, restartBtn, hintBtn);
+    const tools = h('div.ib-tools', undoBtn, restartBtn);
     const panel = h('div.ib-panel', { hidden: true });
     const side = h('div.ib-side', modePicker('.ib-modes-side'), info, msg, tools, panel);
 
@@ -194,32 +191,30 @@ export function mount(container, ctx) {
     );
 
     // --- affichage
-    function say(text, kind = '') { msg.textContent = text; msg.className = 'ib-msg' + (kind ? ' is-' + kind : ''); }
+    function say(text) { msg.textContent = text; }
     function sync() {
       counter.replaceChildren('Poussées ', h('b', String(g.moves.length)), ` / ${room.min}`);
       counter.classList.toggle('is-over', g.moves.length > room.min);
-      hintBadge.textContent = g.hints ? String(g.hints) : '';
       undoBtn.disabled = !g.moves.length || g.done || busy;
       restartBtn.disabled = (!g.moves.length && !g.done) || busy;
-      hintBtn.disabled = g.done || busy;
       tools.hidden = g.done;
       container.classList.toggle('is-done', g.done);
     }
     const onTraj = () => { const i = traj.indexOf(stateKey(state)); return i >= 0 && i < traj.length - 1 ? i : -1; };
 
     // --- poussées
-    async function tryPush(k, d, fromHint = false) {
+    async function tryPush(k, d) {
       if (g.done || busy) return;
-      if (glideMode) return tryGlide(d, fromHint);
+      if (glideMode) return tryGlide(d);
       if (k == null) { say('Touche d’abord un bloc de glace, puis fais-le glisser.'); return; }
       const t = push(P, state, k, d);
-      if (!t) { board.shake(k, d); if (!fromHint) say('Ce bloc est bloqué de ce côté.'); return; }
+      if (!t) { board.shake(k, d); say('Ce bloc est bloqué de ce côté.'); return; }
       busy = true;
       const from = state;
       state = t;
       g.moves.push([k, d]);
       clearImpasse();
-      if (!fromHint) say('');
+      say('');
       sync();
       await board.slide(k, from, t);
       busy = false;
@@ -230,20 +225,20 @@ export function mount(container, ctx) {
       sync();
       checkImpasse();
     }
-    async function tryGlide(d, fromHint) {
+    async function tryGlide(d) {
       const res = glide(G, pos, d);
-      if (!res) { board.shake(0, d); if (!fromHint) say('Le cube est bloqué de ce côté.'); return; }
+      if (!res) { board.shake(0, d); say('Le cube est bloqué de ce côté.'); return; }
       busy = true;
       g.moves.push(d);
       clearImpasse();
-      if (!fromHint) say('');
+      say('');
       sync();
       const from = pos;
       await board.moveCube(from, res);
       busy = false;
       if (destroyed) return;
       if (res.win) { win(null); return; }
-      if (res.fall) say('Plouf ! Le cube est tombé dans un trou. Il revient là où il était (la poussée compte).', 'err');
+      if (res.fall) say('Plouf ! Le cube est tombé dans un trou. Il revient là où il était (la poussée compte).');
       else pos = res.to;
       persist(mode, g);
       sync();
@@ -275,82 +270,19 @@ export function mount(container, ctx) {
       renderPlay();
     }
 
-    // --- impasse
+    // --- impasse : pas de carte, la banquise clignote en rouge et le compteur reste rouge
     function showImpasse() {
       impasse = true;
       container.classList.remove('is-impasse'); void container.offsetWidth; container.classList.add('is-impasse');
-      showPanel([
-        h('h2.ib-panel-title', h('img', { src: IMG('title-impasse'), alt: 'Impasse', width: 420, height: 121 })),
-        h('p.ib-panel-text', glideMode ? 'Le cube ne peut plus atteindre la sortie d’ici.' : 'Le passage ne peut plus s’ouvrir.'),
-        h('div.ib-panel-row', imgBtn('annuler', 'Annuler', () => undo()), imgBtn('recommencer', 'Recommencer', () => restart())),
-      ]);
+      say(glideMode ? 'Impasse : le cube ne peut plus atteindre la sortie d’ici. Annule ou recommence.' : 'Impasse : le passage ne peut plus s’ouvrir. Annule ou recommence.');
     }
-    function clearImpasse() { if (impasse) { impasse = false; panel.hidden = true; container.classList.remove('is-impasse'); } }
+    function clearImpasse() { if (impasse) { impasse = false; container.classList.remove('is-impasse'); } }
     async function checkImpasse() {
       if (onTraj() >= 0) return;
       const at = g.moves.length, key = stateKey(state);
       const res = await ask(room, g.moves, IMPASSE_LIMIT);
       if (destroyed || g.done || g.moves.length !== at || stateKey(state) !== key) return;
       if (res.moves === null) showImpasse();
-    }
-
-    // --- indice : le prochain coup optimal, joué tout seul
-    async function hint() {
-      if (g.done || busy) return;
-      if (!store.get('hintConfirmed', false)) {
-        showPanel([
-          h('p.ib-panel-title.is-text', 'Prendre un indice ?'),
-          h('p.ib-panel-text', `Le jeu joue pour toi le meilleur coup suivant. Chaque indice retire ${HINT_COST} points au score de la banquise.`),
-          h('div.ib-panel-row',
-            h('button.ib-btn', { type: 'button', onclick: () => { panel.hidden = true; } }, 'Annuler'),
-            h('button.ib-btn.ib-btn-primary', { type: 'button', onclick: () => { store.set('hintConfirmed', true); panel.hidden = true; hint(); } }, 'Prendre l’indice')),
-        ]);
-        return;
-      }
-      if (impasse) { say('Impasse : annule une poussée ou recommence pour avoir un indice.', 'err'); return; }
-      if (glideMode) {
-        const sol = solveGlide(G, pos);
-        if (!sol) { showImpasse(); return; }
-        g.hints++;
-        board.flash(0);
-        say(`Indice : fais glisser le cube vers ${board.dirName(sol[0])}.`, 'hint');
-        sync();
-        await wait(420);
-        if (!destroyed) await tryPush(0, sol[0], true);
-        return;
-      }
-      busy = true; sync();
-      let move = null;
-      const i = onTraj();
-      if (i >= 0) move = solMoves[i];
-      else {
-        say('Recherche du meilleur coup…');
-        const res = await ask(room, g.moves, HINT_LIMIT);
-        if (destroyed) return;
-        if (res.moves?.length) move = res.moves[0];
-        else if (res.moves === null) { busy = false; sync(); showImpasse(); return; }
-        else {
-          // trop de possibilités : retour à la dernière position qui suivait la solution connue
-          let j = g.moves.length;
-          while (j > 0 && !traj.includes(stateKey(replay(P, g.moves.slice(0, j))))) j--;
-          g.moves = g.moves.slice(0, j);
-          state = replay(P, g.moves);
-          board.render(state);
-          g.hints++;
-          busy = false;
-          persist(mode, g); sync();
-          say('Indice : retour à la dernière position qui menait à la solution.', 'hint');
-          return;
-        }
-      }
-      g.hints++;
-      busy = false;
-      board.select(move[0]);
-      board.flash(move[0]);
-      say(`Indice : ${TYPES[P.pieces[P.mobile[move[0]]].type].label.toLowerCase()} vers ${board.dirName(move[1])}.`, 'hint');
-      await wait(420);
-      if (destroyed) return;
-      await tryPush(move[0], move[1], true);
     }
 
     // --- victoire
@@ -440,8 +372,8 @@ export function mount(container, ctx) {
           h('ul.ib-legend', sprite('s-ice1a', 1, 'Glaçon'), sprite('s-ice2h', 2, 'Bloc de glace'), sprite('s-ice3h', 3, 'Grand bloc'),
             sprite('s-rock1a', 1, 'Rocher (fixe)'), sprite('s-rock2h', 2, 'Grand rocher'), sprite('s-hole1', 1, 'Trou (Glissade)'), sprite('ib-cube-art', 1, 'Cube (Glissade)'))),
         h('fieldset', h('legend', 'Score'),
-          h('p.ib-hint', `Chaque banquise a un minimum de poussées, calculé par un solveur. Score : ${SCORE_MAX} points, moins ${EXTRA_COST} par poussée au-delà du minimum et ${HINT_COST} par indice, jamais moins de ${SCORE_MIN}.`),
-          h('p.ib-hint', '★★★ au minimum sans indice · ★★ jusqu’au minimum + 3 (ou au minimum avec des indices) · ★ au-delà. Annuler ne coûte rien : seule la solution finale compte.')),
+          h('p.ib-hint', `Chaque banquise a un minimum de poussées, calculé par un solveur. Score : ${SCORE_MAX} points, moins ${EXTRA_COST} par poussée au-delà du minimum, jamais moins de ${SCORE_MIN}.`),
+          h('p.ib-hint', '★★★ au minimum · ★★ jusqu’au minimum + 3 · ★ au-delà. Annuler ne coûte rien : seule la solution finale compte. Si la banquise clignote en rouge, c’est une impasse : annule ou recommence.')),
         h('fieldset', h('legend', 'Vibrations'),
           h('label.ib-check', haptic, h('span', 'Vibrer légèrement quand un bloc s’arrête'))),
         h('fieldset', h('legend', 'Statistiques'),

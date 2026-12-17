@@ -9,8 +9,8 @@
 //   opts.onIntent(k, d) : le joueur veut pousser le bloc k (0 pour le cube) dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite)
 //   opts.interactive : gestes actifs ; opts.haptics() : vibrations autorisées ? ; opts.onSelect(k)
 
-import { h } from '../../js/core/dom.js?v=1.64.0';
-import { TYPES, prepare, initialState, prepareGlide } from './logic.js?v=1.64.0';
+import { h } from '../../js/core/dom.js?v=1.65.0';
+import { TYPES, prepare, initialState, prepareGlide } from './logic.js?v=1.65.0';
 
 const DIR_NAMES = ['le haut', 'le bas', 'la gauche', 'la droite'];
 const NS = 'http://www.w3.org/2000/svg';
@@ -317,7 +317,7 @@ const SPRITES = [
   'rock1a', 'rock1b', 'rock1c', 'rock1d', 'rock2h', 'rock2h2', 'rock2v', 'rock2v2',
   'hole1', 'hole2', 'hole3', 'hole4', 'sink1', 'sink2', 'sink3', 'ripple', 'cube1',
 ];
-const BUTTONS = ['annuler', 'recommencer', 'indice'];
+const BUTTONS = ['annuler', 'recommencer'];
 let spritesSheet = null;
 
 /** Feuilles de styles du plateau (aussi utilisées par le défi de Compète de zinzin), images et police Fredoka. */

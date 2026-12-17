@@ -14,7 +14,7 @@ Dès que le passage existe, une **ligne orange** part de la flèche d'entrée et
 Un **seul cube de glace** part de la flèche blanche. On le fait glisser dans une direction : il file jusqu'au premier **rocher** ou au **bord**. La banquise est percée de **trous** : si le cube passe sur un trou, il tombe (il coule, des ronds se forment dans l'eau), puis il réapparaît là où il était, et la poussée compte. Pour gagner, il faut amener le cube sur la case de sortie et le faire glisser vers la brèche de la flèche orange : il quitte la banquise. Il faut donc enchaîner les butées dans le bon ordre.
 
 ### Historique
-1.61.0 : salles de bureau (meubles, personnage, portes). 1.62.0 : thème banquise dessiné en CSS, deux niveaux 8 × 8 et 10 × 10. **1.63.0** : planches graphiques générées par Yoann avec Gemini, deux modes sur 9 × 9.
+1.61.0 : salles de bureau (meubles, personnage, portes). 1.62.0 : thème banquise dessiné en CSS, deux niveaux 8 × 8 et 10 × 10. 1.63.0 : planches graphiques générées par Yoann avec Gemini, deux modes sur 9 × 9. 1.64.0 : trous intégrés à la case. **1.65.0** : écran épuré (plus d'indice, de message, de carte Impasse ni de décor en bas).
 
 ## Modes
 | Mode | Grille | Banquises | Minimum de poussées | Éléments |
@@ -39,13 +39,13 @@ Un **seul cube de glace** part de la flèche blanche. On le fait glisser dans un
 
 ## La banquise (direction artistique)
 - Toutes les images viennent de **planches générées par Yoann avec Gemini** (fond magenta), découpées et nettoyées (détourage, teintes violettes ramenées au bleu), puis enregistrées en WebP dans `img/` (54 images, 440 Ko).
-- **Mer** : texture d'eau sombre répétée, avec des plaques de glace et un petit cube qui dérivent lentement autour (décor).
+- **Mer** : texture d'eau sombre répétée, avec deux plaques de glace et un petit cube qui dérivent lentement en haut de l'écran (décor ; plus rien en bas depuis la 1.65.0, pour dégager les boutons).
 - **Banquise** : une couronne de bord (4 coins, 4 bords) autour de 9 × 9 cases de sol, avec une grille fine par-dessus. Les flèches sont posées **sur les cases de bord** les plus proches, dans une brèche, pour que la banquise reste centrée sur le téléphone.
 - **Blocs de glace** (Passage) de 1, 2 ou 3 cases ; **rochers** de 1 case (4 dessins) ou 2 cases.
 - **Trous** (4 dessins, depuis la 1.64.0) : chaque trou est une **case de sol complète**, avec le trou creusé dedans (tranche de glace visible sur la paroi, fissures jusqu'aux bords, petits éclats). Elle remplace la case de sol, à la même taille, pour que le trou fasse partie de la banquise au lieu d'être posé dessus. Animation de chute en 4 cases (le cube bascule, s'enfonce, disparaît, puis des ronds dans l'eau).
 - **Flèche d'entrée** blanche, **flèche de sortie** orange (#FF9A3C).
-- **Titres en image** : logo « Ice-block », « Niveau réussi ! », « Impasse », « Réglages ».
-- **Boutons dessinés** Annuler, Recommencer, Indice, chacun avec un état pressé et un état désactivé.
+- **Titres en image** : logo « Ice-block », « Niveau réussi ! », « Réglages ».
+- **Boutons dessinés** Annuler et Recommencer, chacun avec un état pressé et un état désactivé.
 - **Police** : Fredoka, ronde, chargée depuis Google Fonts (« Poussées 3 / 8 », pilule des modes, messages).
 
 ## Règles du mode Passage
@@ -70,31 +70,27 @@ Un **seul cube de glace** part de la flèche blanche. On le fait glisser dans un
 
 ## Écran de jeu (sans défilement, de l'iPhone SE à l'ordinateur)
 - **Barre du haut** : retour, logo « Ice-block » au centre, dé, réglages.
-- **Modes** : pilule Passage · Glissade.
+- **Modes** : pilule Passage · Glissade, séparée de la barre du haut par un espace (environ 14 px), et la banquise un peu plus bas.
 - **Banquise** : la plus grande possible dans la place restante.
 - Sous la banquise :
   - « Cap Nord · n° 8 » et **« Poussées 7 / 5 »**. Le nombre de poussées passe en orange au-delà du minimum ;
-  - un **message** de 2 lignes au plus : aide, indice, bloc bloqué, impasse ;
-  - les boutons dessinés sur deux rangées, **Annuler** et **Recommencer**, puis **Indice** au centre, avec le nombre d'indices pris dans une pastille orange. Ils sont remontés au-dessus du bas de l'écran. Sur un petit écran (hauteur 640 px au plus), ils tiennent sur une seule rangée.
-- Le bilan et la confirmation d'indice sont une carte givrée. En portrait, elle passe par-dessus le bas de l'écran, sans changer la taille de la banquise. En paysage et sur un grand écran, elle reste dans la colonne de droite.
+  - les boutons dessinés **Annuler** et **Recommencer**, sur une rangée, remontés au-dessus du bas de l'écran.
+- Pas de message d'aide à l'écran (depuis la 1.65.0, pour laisser la place à la banquise) : les messages (bloc bloqué, chute, impasse) sont seulement lus par les lecteurs d'écran.
+- Le bilan est une carte givrée. En portrait, elle passe par-dessus le bas de l'écran, sans changer la taille de la banquise. En paysage et sur un grand écran, elle reste dans la colonne de droite.
 
-## Annuler, Recommencer, Indice, Impasse
+## Annuler, Recommencer, Impasse
 - **Annuler** défait la dernière poussée, et le compteur redescend. Le score ne dépend que de la solution finale.
-- **Recommencer** remet la banquise au départ et le compteur à zéro. Les indices déjà pris restent comptés. Après une victoire, **Rejouer** remet aussi les indices à zéro.
-- **Indice** : le bloc à pousser clignote, le message dit « Indice : grand bloc de glace vers la gauche. », puis le jeu joue la poussée. Elle compte comme une poussée, et l'indice coûte en plus 25 points. Les indices sont illimités. La première fois sur l'appareil, une confirmation rappelle leur coût.
-  - Si la position est sur la solution enregistrée, l'indice en joue le coup suivant.
-  - Sinon, le solveur cherche dans un Web Worker, en examinant 300 000 positions au plus.
-  - Si la recherche dépasse cette limite, l'indice ramène à la dernière position qui suivait la solution enregistrée.
-- En Glissade, l'indice et l'impasse sont calculés tout de suite (la recherche est instantanée) : le message dit « Indice : fais glisser le cube vers la gauche. ».
-- **Impasse** : après chaque poussée qui s'écarte de la solution enregistrée, le solveur cherche en arrière-plan (150 000 positions au plus). S'il prouve qu'aucune suite n'ouvre le passage, une carte « Impasse » (titre en image) propose Annuler et Recommencer, et la banquise clignote en rouge.
+- **Recommencer** remet la banquise au départ et le compteur à zéro. Après une victoire, **Rejouer** fait de même.
+- **Pas d'indice** depuis la 1.65.0 (bouton retiré à la demande de Yoann).
+- **Impasse** : après chaque poussée qui s'écarte de la solution enregistrée, le solveur cherche (en arrière-plan en Passage, 150 000 positions au plus ; tout de suite en Glissade). S'il prouve qu'on ne peut plus gagner, la banquise clignote en rouge et le compteur de poussées reste rouge, jusqu'à ce qu'on annule ou recommence. Il n'y a pas de carte « Impasse » (retirée en 1.65.0).
 
 ## Score
-- Par banquise, sur 1000 : **1000 − 25 par indice − 5 par poussée au-delà du minimum**, au moins 200.
+- Par banquise, sur 1000 : **1000 − 5 par poussée au-delà du minimum**, au moins 200. (Le champ `hints` reste enregistré, toujours à 0 : jusqu'à la 1.64.0, chaque indice coûtait 25 points.)
 - Étoiles :
-  - ★★★ au minimum sans indice ;
-  - ★★ jusqu'au minimum + 3, ou au minimum avec des indices ;
+  - ★★★ au minimum ;
+  - ★★ jusqu'au minimum + 3 ;
   - ★ au-delà.
-- Bilan : titre en image « Niveau réussi ! », étoiles, « 7 poussées pour un minimum de 5 · 1 indice », score (« meilleur score ! » si on améliore une banquise déjà réussie), **Rejouer** et **Banquise suivante**.
+- Bilan : titre en image « Niveau réussi ! », étoiles, « 7 poussées pour un minimum de 5 », score (« meilleur score ! » si on améliore une banquise déjà réussie), **Rejouer** et **Banquise suivante**.
 - On garde le meilleur résultat de chaque banquise. Statistiques par mode : banquises réussies, score moyen, banquises à 3 étoiles.
 
 ## Défi dans Compète de zinzin
@@ -102,7 +98,7 @@ Un **seul cube de glace** part de la flèche blanche. On le fait glisser dans un
 - Il faut ouvrir le passage **en 90 s**, quel que soit le nombre de poussées. Le défi a Annuler et Recommencer, mais pas d'indice. Les autres téléphones voient les blocs bouger en direct.
 
 ## Réglages
-Règle des deux modes, légende (blocs, rochers, trou, cube), barème, **Vibrations**, statistiques par mode, **Effacer mes statistiques** (confirmation en deux clics), version.
+Règle des deux modes, légende (blocs, rochers, trou, cube), barème et signe de l'impasse, **Vibrations**, statistiques par mode, **Effacer mes statistiques** (confirmation en deux clics), version.
 
 ## Persistance (sur l'appareil)
 `localStorage`, préfixe `little-games:ice-block:`, format version 3 :

@@ -27,8 +27,6 @@
 .ib-decor img { position: absolute; height: auto; opacity: .9; animation: ib-drift 9s ease-in-out infinite alternate; }
 .ib-decor .d1 { width: 120px; left: -40px; top: 18%; }
 .ib-decor .d2 { width: 90px; right: -30px; top: 8%; animation-delay: -3s; }
-.ib-decor .d3 { width: 54px; right: 6%; bottom: 6%; animation-delay: -5s; }
-.ib-decor .d4 { width: 110px; left: -30px; bottom: -20px; animation-delay: -2s; }
 .ib-decor .d5 { width: 36px; left: 12%; top: 4%; animation-delay: -6s; }
 @keyframes ib-drift { to { transform: translate(6px, 4px) rotate(3deg); } }
 
@@ -73,9 +71,9 @@
 /* ---------- Écran de jeu : tient dans l'écran, sans défilement ---------- */
 .ib.is-play { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
 .ib.is-play > *:not(.ib-decor) { width: 100%; }
-.ib-play { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.ib-play { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: .9rem; }
 /* Sélecteur de mode : pilule */
-.ib-modes { flex: none; width: min(280px, 100%); display: flex; padding: 3px; background: #0d3c5ad9; border: 1.5px solid #9fd3ec; border-radius: 999px; box-shadow: 0 2px 6px #06304a66; }
+.ib-modes { flex: none; margin-top: .9rem; width: min(280px, 100%); display: flex; padding: 3px; background: #0d3c5ad9; border: 1.5px solid #9fd3ec; border-radius: 999px; box-shadow: 0 2px 6px #06304a66; }
 .ib-mode {
   flex: 1; min-height: 38px; padding: 0 .6rem; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
   font-family: var(--ib-font); font-size: 1rem; font-weight: 600; color: #cfe8f5; letter-spacing: .02em;
@@ -90,18 +88,13 @@
 .ib-count { color: #f2fbff; white-space: nowrap; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0b3550; }
 .ib-count b { font-weight: 700; }
 .ib-count.is-over b { color: #ffc07a; }
-.ib-msg { margin: 0; min-height: 2.5em; text-align: center; color: var(--ib-soft); font-size: .9rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 2px #06304a; }
-.ib-msg.is-err { color: #ffc2b3; }
-.ib-msg.is-hint { color: #ffd19c; }
-/* Deux rangées : Annuler | Recommencer, puis Indice au centre */
-.ib-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .5rem; width: 100%; }
+/* Annuler | Recommencer sur une rangée */
+.ib-tools { display: flex; justify-content: center; gap: .5rem; width: 100%; }
 .ib-tools[hidden] { display: none; }
-.ib-tools .b-indice { flex-basis: 100%; max-width: 168px; }
-@media (max-height: 640px) and (orientation: portrait) {
-  .ib-tools { flex-wrap: nowrap; }
-  .ib-tools .ib-imgbtn, .ib-tools .b-indice { flex: 1 1 0; width: auto; max-width: 140px; }
-  .ib-msg { min-height: 1.3em; -webkit-line-clamp: 1; }
-}
+@media (max-height: 640px) and (orientation: portrait) { .ib-tools .ib-imgbtn { width: 140px; } }
+/* Messages pour les lecteurs d'écran seulement */
+.ib-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ib.is-impasse .ib-count, .ib.is-impasse .ib-count b { color: #ff8f7a; }
 @media (max-width: 420px) { .ib.is-play { padding-left: .5rem; padding-right: .5rem; } }
 
 /* ---------- Panneau (bilan, impasse, confirmation) : carte givrée ---------- */
@@ -127,7 +120,6 @@
 .ib-score { margin: 0; font-size: 1rem; color: #3d6680; }
 .ib-score b { font-size: 1.4rem; color: var(--ib-ink); }
 .ib-record { color: #b85407; }
-.ib.is-done .ib-msg { visibility: hidden; }
 
 /* ---------- Paysage et grand écran : la banquise à gauche, le reste à droite ---------- */
 .ib-modes-side { display: none; }
@@ -135,12 +127,11 @@
 .ib.is-landscape .ib-modes-side { display: flex; }
 .ib.is-landscape .ib-bar { padding-top: .3rem; }
 .ib.is-landscape .ib-logo { width: 120px; }
-.ib.is-landscape .ib-play { flex-direction: row; align-items: stretch; }
+.ib.is-landscape .ib-play { flex-direction: row; align-items: stretch; gap: .35rem; }
+.ib.is-landscape .ib-modes { margin-top: 0; }
 .ib.is-landscape .ib-main { flex-direction: row; }
 .ib.is-landscape .ib-side { width: 300px; flex: none; justify-content: center; }
 .ib.is-landscape .ib-tools .ib-imgbtn { width: 140px; }
-.ib.is-landscape .ib-tools .b-indice { max-width: 140px; }
-.ib.is-landscape .ib-msg { min-height: 2.5em; -webkit-line-clamp: 2; }
 .ib.is-landscape.is-play { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
 @media (min-width: 900px) and (min-height: 600px) {
   .ib.is-play .ib-main { flex-direction: row; }
@@ -175,8 +166,8 @@
 .ib-path { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; opacity: 0; }
 .ib-path.is-on { opacity: 1; }
 .ib-path polyline { fill: none; stroke: var(--ib-orange); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ff9a3ccc); }
-.ib.is-impasse .ib-stage { animation: ib-impasse .5s ease-out; }
-@keyframes ib-impasse { 30% { filter: drop-shadow(0 0 10px #ff6b57); } }
+.ib.is-impasse .ib-stage { animation: ib-impasse .9s ease-out; }
+@keyframes ib-impasse { 15%, 45% { filter: drop-shadow(0 0 14px #ff6b57) drop-shadow(0 0 4px #ff6b57); } 30% { filter: drop-shadow(0 6px 10px #04263d88); } }
 @media (prefers-reduced-motion: reduce) { .ib-ice.is-flash, .ib-cube.is-flash, .ib.is-impasse .ib-stage, .ib-decor img { animation: none; } }
 
 /* ---------- Réglages ---------- */
