@@ -1,19 +1,23 @@
-// Ice-block : le plateau (dessin, gestes, glissement animé, ligne du passage).
+// Ice-block : le plateau (banquise, gestes, glissement animé, ligne du passage).
 // Partagé par le jeu (index.js) et par le défi de Compète de zinzin. Il n'importe que js/core et les modules du jeu.
 //
-// createBoard(room, opts) → { el, render(s), slide(k, from, to), shake(k, d), drawPath(cells, ms), hidePath(), select(k), flash(k), fit(), destroy() }
-//   opts.onIntent(k, d) : le joueur veut pousser le meuble mobile k dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite)
+// createBoard(room, opts) → { el, P, render(s), slide(k, from, to), shake(k, d), drawPath(cells, ms), hidePath(), select(k), flash(k), fit(), destroy() }
+//   opts.onIntent(k, d) : le joueur veut pousser le bloc mobile k dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite)
 //   opts.interactive    : gestes actifs (false pour un spectateur)
 //   opts.haptics()      : vibrations autorisées ?
-//   opts.onSelect(k)    : un meuble a été choisi (ou null)
+//   opts.onSelect(k)    : un bloc a été choisi (ou null)
 
-import { h } from '../../js/core/dom.js?v=1.61.0';
-import { TYPES, prepare, initialState } from './logic.js?v=1.61.0';
-import { pieceSVG, personSVG } from './art.js?v=1.61.0';
+import { h } from '../../js/core/dom.js?v=1.62.0';
+import { TYPES, prepare, initialState } from './logic.js?v=1.62.0';
+import { floeOutline, pointsAttr, cracks, arrowSVG } from './art.js?v=1.62.0';
 
-const WALL = 0.2;   // épaisseur des murs, en cases
-const LABEL = 0.5;  // place des mots ENTRÉE / SORTIE, en cases, du côté des portes
-const DIR_NAMES = ['haut', 'bas', 'gauche', 'droite'];
+const RIM = 0.55;   // bord de la banquise autour de la grille, en cases
+const SEA = 0.25;   // eau visible autour de la banquise
+const ARROW = 0.9;  // place des flèches, du côté de l'entrée et de la sortie
+const DIR_NAMES = ['le haut', 'le bas', 'la gauche', 'la droite'];
+const NS = 'http://www.w3.org/2000/svg';
+const ROT_IN = { r: 180, l: 0, t: 90, b: -90 };   // la flèche d'entrée pointe vers la banquise
+const ROT_OUT = { r: 0, l: 180, t: -90, b: 90 };  // la flèche de sortie pointe vers le large
 
 export function svgNode(str, cls) {
   const doc = new DOMParser().parseFromString(str.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml');
@@ -21,98 +25,118 @@ export function svgNode(str, cls) {
   if (cls) el.setAttribute('class', cls);
   return el;
 }
+const svgEl = (tag, attrs = {}) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+};
+const hash = (str) => { let x = 7; for (const ch of String(str)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
 
 export function createBoard(room, opts = {}) {
   ensureBoardStyles();
   const P = prepare(room);
   const n = P.n;
-  const margin = { t: 0, b: 0, l: 0, r: 0 };
-  margin[room.in[0]] = LABEL; margin[room.out[0]] = LABEL;
-  const W = n + 2 * WALL + margin.l + margin.r, H = n + 2 * WALL + margin.t + margin.b;
+  const seed = hash(room.id || JSON.stringify(room.p));
+  const m = { t: RIM + SEA, b: RIM + SEA, l: RIM + SEA, r: RIM + SEA };
+  m[room.in[0]] += ARROW; m[room.out[0]] += ARROW;
+  const W = n + m.l + m.r, H = n + m.t + m.b;
   let cell = 30;
   let selected = null;
   let state = initialState(P);
 
   // ---------------------------------------------------------------- éléments
+  const back = svgEl('svg', { class: 'ib-back', 'aria-hidden': 'true' });
+  const shade = svgEl('polygon', { class: 'ib-floe-shade' });
+  const floe = svgEl('polygon', { class: 'ib-floe' });
+  back.append(shade, floe);
   const floor = h('div.ib-floor');
-  const frame = h('div.ib-frame', floor);
-  const pathSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  pathSvg.setAttribute('class', 'ib-path');
-  pathSvg.setAttribute('aria-hidden', 'true');
-  const pathLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-  pathSvg.append(pathLine);
-
-  const fixedEls = P.pieces.filter((p) => p.fixed).map((p) => h('div.ib-piece.ib-fixed', { 'aria-hidden': 'true' }, svgNode(pieceSVG(p.type, p.o, p.len, p.i))));
+  const crackSvg = svgEl('svg', { class: 'ib-cracks', 'aria-hidden': 'true', viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
+  crackSvg.append(svgEl('path', { d: cracks(100, seed) }));
+  const gapIn = h('div.ib-gap'), gapOut = h('div.ib-gap');
   const fixedList = P.pieces.filter((p) => p.fixed);
+  const fixedEls = fixedList.map((p) => h('div.ib-piece.ib-rock' + (p.len > 1 ? '.is-long' : ''), { 'aria-hidden': 'true' }));
   const mobileEls = P.mobile.map((i, k) => {
-    const p = P.pieces[i];
-    const el = h('div.ib-piece.ib-mobile', { role: 'button', tabindex: opts.interactive ? '0' : '-1', 'data-k': k }, svgNode(pieceSVG(p.type, p.o, p.len, p.i)));
+    const el = h('div.ib-piece.ib-mobile.ib-ice', { role: 'button', tabindex: opts.interactive ? '0' : '-1' });
     el.dataset.k = k;
     return el;
   });
-  const person = h('div.ib-person', { 'aria-label': 'Le personnage, devant l’entrée' }, svgNode(personSVG()));
-  const doorIn = h('div.ib-door.ib-door-in', h('i'));
-  const doorOut = h('div.ib-door.ib-door-out');
-  const labIn = h('span.ib-door-label.ib-lab-' + room.in[0], 'Entrée');
-  const labOut = h('span.ib-door-label.is-out.ib-lab-' + room.out[0], 'Sortie');
-  const stage = h('div.ib-stage', { role: 'application', 'aria-label': `Salle de ${n} × ${n}` },
-    frame, fixedEls, mobileEls, person, doorIn, doorOut, labIn, labOut, pathSvg);
+  const arrowIn = h('div.ib-arrow', { role: 'img', 'aria-label': 'Entrée' }, svgNode(arrowSVG('in')));
+  const arrowOut = h('div.ib-arrow.is-out', { role: 'img', 'aria-label': 'Sortie' }, svgNode(arrowSVG('out')));
+  const pathSvg = svgEl('svg', { class: 'ib-path', 'aria-hidden': 'true' });
+  const pathLine = svgEl('polyline');
+  pathSvg.append(pathLine);
+  const stage = h('div.ib-stage', { role: 'application', 'aria-label': `Banquise de ${n} × ${n}` },
+    back, floor, crackSvg, gapIn, gapOut, fixedEls, mobileEls, arrowIn, arrowOut, pathSvg);
   const el = h('div.ib-board', stage);
 
   // ---------------------------------------------------------------- géométrie
-  const ox = () => (margin.l + WALL) * cell, oy = () => (margin.t + WALL) * cell;
+  const ox = () => m.l * cell, oy = () => m.t * cell;
   const cellXY = (r, c) => [ox() + c * cell, oy() + r * cell];
-  function place(elm, r, c, len, o) {
+  function place(elm, r, c, len, o, pad = 0) {
     const [x, y] = cellXY(r, c);
-    elm.style.width = (o === 'h' ? len : 1) * cell + 'px';
-    elm.style.height = (o === 'v' ? len : 1) * cell + 'px';
-    elm.style.transform = `translate(${x}px, ${y}px)`;
+    elm.style.width = (o === 'h' ? len : 1) * cell - 2 * pad + 'px';
+    elm.style.height = (o === 'v' ? len : 1) * cell - 2 * pad + 'px';
+    elm.style.transform = `translate(${x + pad}px, ${y + pad}px)`;
   }
-  function anchorOf(k, s = state) { return [(s[k] / n) | 0, s[k] % n]; }
-  // Point de la porte, au milieu du mur
-  function doorPoint([side, k]) {
-    const half = WALL * cell / 2;
-    if (side === 't') return [ox() + (k + 0.5) * cell, oy() - half];
-    if (side === 'b') return [ox() + (k + 0.5) * cell, oy() + n * cell + half];
-    if (side === 'l') return [ox() - half, oy() + (k + 0.5) * cell];
-    return [ox() + n * cell + half, oy() + (k + 0.5) * cell];
+  const anchorOf = (k, s = state) => [(s[k] / n) | 0, s[k] % n];
+  /** Centre de la flèche d'entrée ou de sortie, dans l'eau, en face de sa case. */
+  function arrowPoint([side, k]) {
+    const off = (RIM + ARROW * 0.5) * cell;
+    if (side === 't') return [ox() + (k + 0.5) * cell, oy() - off];
+    if (side === 'b') return [ox() + (k + 0.5) * cell, oy() + n * cell + off];
+    if (side === 'l') return [ox() - off, oy() + (k + 0.5) * cell];
+    return [ox() + n * cell + off, oy() + (k + 0.5) * cell];
   }
-  function placeDoor(elm, [side, k], lab) {
-    const w = WALL * cell, along = cell * 0.92;
-    const [cx, cy] = doorPoint([side, k]);
-    const horiz = side === 't' || side === 'b';
-    Object.assign(elm.style, { width: (horiz ? along : w + 2) + 'px', height: (horiz ? w + 2 : along) + 'px', transform: `translate(${cx - (horiz ? along : w + 2) / 2}px, ${cy - (horiz ? w + 2 : along) / 2}px)` });
-    const off = (WALL / 2 + LABEL / 2) * cell;
-    const [lx, ly] = side === 't' ? [cx, cy - off] : side === 'b' ? [cx, cy + off] : side === 'l' ? [cx - off, cy] : [cx + off, cy];
-    lab.style.transform = `translate(${lx}px, ${ly}px) translate(-50%, -50%)`;
+  /** Brèche dans le bord de la banquise, devant une flèche. */
+  function placeGap(elm, [side, k]) {
+    const rim = RIM * cell + 3, w = cell - 4;
+    let x, y, gw, gh;
+    if (side === 't') { x = ox() + k * cell + 2; y = oy() - rim; gw = w; gh = rim; }
+    else if (side === 'b') { x = ox() + k * cell + 2; y = oy() + n * cell; gw = w; gh = rim; }
+    else if (side === 'l') { x = ox() - rim; y = oy() + k * cell + 2; gw = rim; gh = w; }
+    else { x = ox() + n * cell; y = oy() + k * cell + 2; gw = rim; gh = w; }
+    Object.assign(elm.style, { width: gw + 'px', height: gh + 'px', transform: `translate(${x}px, ${y}px)` });
+  }
+  function placeArrow(elm, door, rot) {
+    const [cx, cy] = arrowPoint(door), s = cell * 0.8;
+    Object.assign(elm.style, { width: s + 'px', height: s + 'px', transform: `translate(${cx - s / 2}px, ${cy - s / 2}px) rotate(${rot}deg)` });
   }
 
   function layout() {
-    stage.style.width = W * cell + 'px';
-    stage.style.height = H * cell + 'px';
+    const w = W * cell, hh = H * cell;
+    stage.style.width = w + 'px';
+    stage.style.height = hh + 'px';
     stage.style.setProperty('--cell', cell + 'px');
-    Object.assign(frame.style, { left: margin.l * cell + 'px', top: margin.t * cell + 'px', width: (n + 2 * WALL) * cell + 'px', height: (n + 2 * WALL) * cell + 'px', borderWidth: WALL * cell + 'px' });
-    floor.style.backgroundSize = `${cell}px ${cell}px`;
-    fixedList.forEach((p, j) => place(fixedEls[j], p.r, p.c, p.len, p.o));
+    back.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+    back.setAttribute('width', w); back.setAttribute('height', hh);
+    const rim = RIM * cell;
+    const pts = floeOutline(ox() - rim, oy() - rim, ox() + n * cell + rim, oy() + n * cell + rim, Math.max(2, cell * 0.13), seed);
+    floe.setAttribute('points', pointsAttr(pts));
+    shade.setAttribute('points', pointsAttr(pts, Math.max(4, cell * 0.28)));
+    Object.assign(floor.style, { width: n * cell + 'px', height: n * cell + 'px', transform: `translate(${ox()}px, ${oy()}px)`, backgroundSize: `${cell}px ${cell}px` });
+    Object.assign(crackSvg.style, { width: n * cell + 'px', height: n * cell + 'px', transform: `translate(${ox()}px, ${oy()}px)` });
+    placeGap(gapIn, room.in);
+    placeGap(gapOut, room.out);
+    fixedList.forEach((p, j) => place(fixedEls[j], p.r, p.c, p.len, p.o, Math.max(1, cell * 0.04)));
     renderPieces();
-    place(person, P.start[0], P.start[1], 1, 'h');
-    placeDoor(doorIn, room.in, labIn);
-    placeDoor(doorOut, room.out, labOut);
-    pathSvg.setAttribute('viewBox', `0 0 ${W * cell} ${H * cell}`);
-    pathSvg.style.width = W * cell + 'px';
-    pathSvg.style.height = H * cell + 'px';
+    placeArrow(arrowIn, room.in, ROT_IN[room.in[0]]);
+    placeArrow(arrowOut, room.out, ROT_OUT[room.out[0]]);
+    pathSvg.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+    pathSvg.style.width = w + 'px';
+    pathSvg.style.height = hh + 'px';
     if (lastPath) setPathPoints(lastPath);
   }
+  const pad = () => Math.max(1.5, cell * 0.06);
   function renderPieces() {
     P.mobile.forEach((i, k) => {
       const p = P.pieces[i];
       const [r, c] = anchorOf(k);
-      place(mobileEls[k], r, c, p.len, p.o);
+      place(mobileEls[k], r, c, p.len, p.o, pad());
       mobileEls[k].setAttribute('aria-label', `${TYPES[p.type].label}, ligne ${r + 1}, colonne ${c + 1}`);
     });
   }
 
-  /** Taille des cases : la plus grande qui fait tenir la salle dans la boîte parente. */
+  /** Taille des cases : la plus grande qui fait tenir la banquise dans la boîte parente. */
   function fit() {
     const box = el.parentElement || el;
     const w = box.clientWidth, hh = box.clientHeight;
@@ -126,20 +150,20 @@ export function createBoard(room, opts = {}) {
     const p = P.pieces[P.mobile[k]];
     const [r0, c0] = anchorOf(k, from), [r1, c1] = anchorOf(k, to);
     state = to;
+    const q = pad();
     const [x0, y0] = cellXY(r0, c0), [x1, y1] = cellXY(r1, c1);
     const dist = Math.abs(r1 - r0) + Math.abs(c1 - c0);
     const ms = Math.min(360, 90 + 50 * dist);
     const ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0);
     const over = Math.min(4, cell * 0.12);
-    place(mobileEls[k], r1, c1, p.len, p.o);
+    place(mobileEls[k], r1, c1, p.len, p.o, q);
     mobileEls[k].setAttribute('aria-label', `${TYPES[p.type].label}, ligne ${r1 + 1}, colonne ${c1 + 1}`);
     return new Promise((resolve) => {
-      const done = () => { buzz(12); resolve(); };
-      if (!mobileEls[k].animate || matchMedia?.('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+      if (!mobileEls[k].animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { buzz(12); resolve(); return; }
       const a = mobileEls[k].animate([
-        { transform: `translate(${x0}px, ${y0}px)` },
-        { transform: `translate(${x1 + ux * over}px, ${y1 + uy * over}px)`, offset: 0.82, easing: 'ease-out' },
-        { transform: `translate(${x1}px, ${y1}px)` },
+        { transform: `translate(${x0 + q}px, ${y0 + q}px)` },
+        { transform: `translate(${x1 + q + ux * over}px, ${y1 + q + uy * over}px)`, offset: 0.82, easing: 'ease-out' },
+        { transform: `translate(${x1 + q}px, ${y1 + q}px)` },
       ], { duration: ms, easing: 'cubic-bezier(.45,0,.6,1)' });
       setTimeout(() => buzz(12), ms * 0.8);
       a.onfinish = () => resolve();
@@ -147,24 +171,26 @@ export function createBoard(room, opts = {}) {
     });
   }
   function buzz(ms) { try { if (opts.haptics?.() && navigator.vibrate) navigator.vibrate(ms); } catch { /* sans vibreur */ } }
-  /** Meuble bloqué : une petite secousse dans la direction voulue. */
+  /** Bloc bloqué : une petite secousse dans la direction voulue. */
   function shake(k, d) {
     const e = mobileEls[k];
     if (!e.animate) return;
-    const [r, c] = anchorOf(k), [x, y] = cellXY(r, c);
+    const [r, c] = anchorOf(k), [x, y] = cellXY(r, c), q = pad();
     const dx = [0, 0, -1, 1][d] * 3, dy = [-1, 1, 0, 0][d] * 3;
-    e.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + dx}px, ${y + dy}px)` }, { transform: `translate(${x}px, ${y}px)` }], { duration: 160 });
+    e.animate([{ transform: `translate(${x + q}px, ${y + q}px)` }, { transform: `translate(${x + q + dx}px, ${y + q + dy}px)` }, { transform: `translate(${x + q}px, ${y + q}px)` }], { duration: 160 });
   }
   function flash(k) {
-    mobileEls[k]?.classList.remove('is-flash'); void mobileEls[k]?.offsetWidth; mobileEls[k]?.classList.add('is-flash');
+    const e = mobileEls[k];
+    if (!e) return;
+    e.classList.remove('is-flash'); void e.offsetWidth; e.classList.add('is-flash');
   }
 
   // ---------------------------------------------------------------- ligne du passage
   let lastPath = null;
   function setPathPoints(cells) {
-    const pts = [doorPoint(room.in), ...cells.map(([r, c]) => cellXY(r, c).map((v) => v + cell / 2)), doorPoint(room.out)];
+    const pts = [arrowPoint(room.in), ...cells.map(([r, c]) => cellXY(r, c).map((v) => v + cell / 2)), arrowPoint(room.out)];
     pathLine.setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '));
-    pathLine.style.strokeWidth = Math.max(3, cell * 0.12) + 'px';
+    pathLine.style.strokeWidth = Math.max(3, cell * 0.15) + 'px';
     return pts;
   }
   /** Trace la ligne de l'entrée à la sortie en suivant le chemin, en `ms` millisecondes au plus. */
@@ -185,7 +211,7 @@ export function createBoard(room, opts = {}) {
   }
   function hidePath() { lastPath = null; pathSvg.classList.remove('is-on'); pathLine.getAnimations?.().forEach((a) => a.cancel()); }
 
-  // ---------------------------------------------------------------- choix du meuble et gestes
+  // ---------------------------------------------------------------- choix du bloc et gestes
   function select(k) {
     selected = k;
     mobileEls.forEach((e, j) => e.classList.toggle('is-sel', j === k));
@@ -208,7 +234,7 @@ export function createBoard(room, opts = {}) {
       if (e.type === 'pointercancel') return;
       const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
       const min = Math.max(20, cell * 0.35);
-      if (Math.hypot(dx, dy) < min) { // simple toucher : choisir (ou lâcher) le meuble
+      if (Math.hypot(dx, dy) < min) { // simple toucher : choisir (ou lâcher) le bloc
         if (s0.k != null) select(selected === s0.k ? null : s0.k);
         else select(null);
         return;
@@ -221,7 +247,7 @@ export function createBoard(room, opts = {}) {
     on(stage, 'pointerup', end);
     on(stage, 'pointercancel', end);
     on(stage, 'contextmenu', (e) => e.preventDefault());
-    // Clavier : Tab pour choisir un meuble, flèches pour le pousser
+    // Clavier : Tab pour choisir un bloc, flèches pour le pousser
     on(stage, 'keydown', (e) => {
       const pe = e.target.closest?.('.ib-mobile');
       const d = { ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 }[e.key];
@@ -249,8 +275,10 @@ export function createBoard(room, opts = {}) {
   };
 }
 
-/** Feuille de styles du plateau (aussi utilisée par le défi de Compète de zinzin). */
+/** Feuilles de styles du plateau (aussi utilisées par le défi de Compète de zinzin), et la police Fredoka. */
 export function ensureBoardStyles() {
   const href = new URL('./styles.css' + new URL(import.meta.url).search, import.meta.url).href;
   if (!document.querySelector(`link[href="${href}"]`)) document.head.append(h('link', { rel: 'stylesheet', href }));
+  const font = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap';
+  if (!document.querySelector(`link[href="${font}"]`)) document.head.append(h('link', { rel: 'stylesheet', href: font }));
 }

@@ -1,19 +1,25 @@
-// Jeu « Ice-block » : pousser des meubles qui glissent comme sur la glace pour ouvrir un passage de l'entrée à la sortie.
+// Jeu « Ice-block » : pousser des blocs de glace qui glissent sur la banquise pour ouvrir un passage de l'entrée à la sortie.
 // Contrat de module : export mount(container, ctx) → { update(path), destroy() }
 //   ctx.path     : sous-chemin de l'URL ([] | ['reglages'])
 //   ctx.navigate : (...path) => change l'URL du jeu
 //   ctx.home     : () => retour à l'accueil
 
-import { h, icon } from '../../js/core/dom.js?v=1.61.0';
-import { createStore } from '../../js/core/storage.js?v=1.61.0';
+import { h, icon } from '../../js/core/dom.js?v=1.62.0';
+import { createStore } from '../../js/core/storage.js?v=1.62.0';
 import {
   LEVELS, TYPES, prepare, push, openPath, replay, solve, scoreOf, starsOf, initialState,
   decodeMoves, encodeMoves, stateKey, trajectory, HINT_COST, EXTRA_COST, SCORE_MAX, SCORE_MIN,
-} from './logic.js?v=1.61.0';
-import { pieceSVG } from './art.js?v=1.61.0';
-import { createBoard, svgNode } from './board.js?v=1.61.0';
+} from './logic.js?v=1.62.0';
+import { createBoard } from './board.js?v=1.62.0';
 
-const store = createStore('ice-block', { version: 1 });
+// Format 2 (1.62.0) : nouvelles banquises (blocs de glace et rochers, flèches d'entrée et de sortie).
+// Les parties et les résultats de l'ancien catalogue (salles de bureau) ne correspondent plus : on les efface.
+const store = createStore('ice-block', {
+  version: 2,
+  migrate(from, s) {
+    if (from < 2) s.keys().filter((k) => k.startsWith('game:') || k === 'best' || k === 'stats').forEach((k) => s.remove(k));
+  },
+});
 const V = new URL(import.meta.url).search;
 const IMPASSE_LIMIT = 150000; // positions examinées après chaque poussée pour prouver une impasse
 const HINT_LIMIT = 300000;    // positions examinées pour un indice hors de la solution enregistrée
@@ -64,7 +70,7 @@ export function mount(container, ctx) {
   const settings = { level: 8, haptics: true, ...store.get('settings', {}) };
   if (!LEVELS.some((l) => l.id === settings.level)) settings.level = 8;
   let stats = store.get('stats', {});     // { niveau: { solved, points, three } }
-  let best = store.get('best', {});       // { idSalle: { pushes, hints, stars, score } }
+  let best = store.get('best', {});       // { idBanquise: { pushes, hints, stars, score } }
   let cleanup = [];
   let board = null;
   let destroyed = false;
@@ -129,10 +135,10 @@ export function mount(container, ctx) {
 
     // --- haut de l'écran
     let armT = null;
-    const dice = h('button.ib-icon-btn', { type: 'button', title: 'Nouvelle salle', 'aria-label': 'Nouvelle salle', onclick: () => {
+    const dice = h('button.ib-icon-btn', { type: 'button', title: 'Nouvelle banquise', 'aria-label': 'Nouvelle banquise', onclick: () => {
       if (g.moves.length && !g.done && !armT) {
         dice.classList.add('armed');
-        say('Touche encore le dé pour changer de salle.');
+        say('Touche encore le dé pour changer de banquise.');
         armT = setTimeout(() => { armT = null; dice.classList.remove('armed'); say(''); }, 3000);
         return;
       }
@@ -151,7 +157,7 @@ export function mount(container, ctx) {
       }, h('span', l.label), h('small', `${l.size} × ${l.size}`))));
     const levels = levelPicker('.ib-levels-top');
     const counter = h('span.ib-count', { 'aria-live': 'polite' });
-    const info = h('div.ib-info', h('span.ib-room', `Salle n° ${g.idx + 1} · ${room.name}`), counter);
+    const info = h('div.ib-info', h('span.ib-room', `${room.name} · n° ${g.idx + 1}`), counter);
     const boardBox = h('div.ib-boardbox', board.el);
     const msg = h('p.ib-msg', { 'aria-live': 'polite' });
     const hintBadge = h('b.ib-badge');
@@ -184,9 +190,9 @@ export function mount(container, ctx) {
     // --- poussées
     async function tryPush(k, d, fromHint = false) {
       if (g.done || busy) return;
-      if (k == null) { say('Touche d’abord un meuble, puis fais-le glisser.'); return; }
+      if (k == null) { say('Touche d’abord un bloc de glace, puis fais-le glisser.'); return; }
       const t = push(P, state, k, d);
-      if (!t) { board.shake(k, d); if (!fromHint) say('Ce meuble est bloqué de ce côté.'); return; }
+      if (!t) { board.shake(k, d); if (!fromHint) say('Ce bloc est bloqué de ce côté.'); return; }
       busy = true;
       const from = state;
       state = t;
@@ -248,7 +254,7 @@ export function mount(container, ctx) {
       if (!store.get('hintConfirmed', false)) {
         showPanel([
           h('p.ib-panel-title', 'Prendre un indice ?'),
-          h('p.ib-panel-text', `Le jeu joue pour toi le meilleur coup suivant. Chaque indice retire ${HINT_COST} points au score de la salle.`),
+          h('p.ib-panel-text', `Le jeu joue pour toi le meilleur coup suivant. Chaque indice retire ${HINT_COST} points au score de la banquise.`),
           h('div.ib-panel-row',
             h('button.ib-btn', { type: 'button', onclick: () => { panel.hidden = true; } }, 'Annuler'),
             h('button.ib-btn.ib-btn-primary', { type: 'button', onclick: () => { store.set('hintConfirmed', true); panel.hidden = true; hint(); } }, 'Prendre l’indice')),
@@ -284,7 +290,7 @@ export function mount(container, ctx) {
       busy = false;
       board.select(move[0]);
       board.flash(move[0]);
-      say(`Indice : ${TYPES[P.pieces[P.mobile[move[0]]].type].label.toLowerCase()} vers le ${board.dirName(move[1])}.`, 'hint');
+      say(`Indice : ${TYPES[P.pieces[P.mobile[move[0]]].type].label.toLowerCase()} vers ${board.dirName(move[1])}.`, 'hint');
       await wait(420);
       if (destroyed) return;
       await tryPush(move[0], move[1], true);
@@ -322,7 +328,7 @@ export function mount(container, ctx) {
         h('p.ib-score', h('b', String(score)), ' points', record ? h('span.ib-record', ' · meilleur score !') : null),
         h('div.ib-panel-row',
           h('button.ib-btn', { type: 'button', onclick: () => restart() }, icon('replay'), h('span', 'Rejouer')),
-          h('button.ib-btn.ib-btn-primary', { type: 'button', onclick: () => goTo((g.idx + 1) % list.length) }, h('span', 'Salle suivante'), icon('next'))),
+          h('button.ib-btn.ib-btn-primary', { type: 'button', onclick: () => goTo((g.idx + 1) % list.length) }, h('span', 'Banquise suivante'), icon('next'))),
       ]);
       setTimeout(() => panel.querySelector('.ib-btn-primary')?.focus({ preventScroll: true }), 50);
     }
@@ -347,7 +353,7 @@ export function mount(container, ctx) {
       if (way) board.drawPath(way, 0);
       showWin(g.moves.length, scoreOf(g.moves.length, room.min, g.hints), starsOf(g.moves.length, room.min, g.hints), false);
     } else if (!g.moves.length && g.idx === 0 && !stats[lv]?.solved) {
-      say('Fais glisser un meuble du doigt : il file jusqu’au premier obstacle.');
+      say('Fais glisser un bloc : il file sur la glace jusqu’au premier rocher, bloc ou bord.');
     }
   }
 
@@ -365,26 +371,26 @@ export function mount(container, ctx) {
     } }, 'Effacer mes statistiques');
     const haptic = h('input', { type: 'checkbox', checked: settings.haptics, onchange: () => { settings.haptics = haptic.checked; saveSettings(); } });
     const legend = Object.entries(TYPES).map(([t, ty]) => h('li.ib-legend-item',
-      h('span.ib-legend-art', { style: `aspect-ratio: ${ty.len} / 1` }, svgNode(pieceSVG(t, 'h', ty.len, 3))),
+      h('span.ib-piece' + (ty.fixed ? '.ib-rock' + (ty.len > 1 ? '.is-long' : '') : '.ib-ice'), { 'aria-hidden': 'true', style: `width: ${ty.len * 28}px; height: 28px` }),
       h('span', ty.label, ty.len > 1 ? ` (${ty.len} cases)` : '')));
     container.replaceChildren(
       topBar('Réglages', { back: () => ctx.navigate() }),
       h('section.ib-settings',
         h('fieldset', h('legend', 'Règle du jeu'),
-          h('p.ib-hint', 'Il faut ouvrir un passage de cases libres entre l’entrée, où attend le personnage, et la sortie dorée.'),
-          h('p.ib-hint', 'Fais glisser un meuble du doigt (ou choisis-le, puis utilise les flèches du clavier) : il file en ligne droite, comme sur la glace, jusqu’à heurter un autre meuble, un élément fixe, le personnage ou un mur. Il ne peut pas s’arrêter avant. Sers-toi des autres meubles comme butées.'),
-          h('p.ib-hint', 'Sur les petites cases, tu peux aussi toucher un meuble pour le choisir, puis glisser n’importe où dans la salle. Les éléments fixes, avec des équerres dorées aux coins, ne bougent jamais.')),
-        h('fieldset', h('legend', 'Meubles'), h('ul.ib-legend', legend)),
+          h('p.ib-hint', 'Il faut ouvrir un passage de cases libres entre la flèche blanche (l’entrée) et la flèche orange (la sortie). La case devant chaque flèche doit être libre.'),
+          h('p.ib-hint', 'Fais glisser un bloc de glace du doigt (ou choisis-le, puis utilise les flèches du clavier) : il file en ligne droite jusqu’à heurter un autre bloc, un rocher ou le bord de la banquise. Il ne peut pas s’arrêter avant. Sers-toi des autres blocs et des rochers comme butées.'),
+          h('p.ib-hint', 'Sur les petites cases, tu peux aussi toucher un bloc pour le choisir, puis glisser n’importe où sur la banquise. Les rochers ne bougent jamais.')),
+        h('fieldset', h('legend', 'Blocs et rochers'), h('ul.ib-legend', legend)),
         h('fieldset', h('legend', 'Score'),
-          h('p.ib-hint', `Chaque salle a un minimum de poussées, calculé par un solveur. Score : ${SCORE_MAX} points, moins ${EXTRA_COST} par poussée au-delà du minimum et ${HINT_COST} par indice, jamais moins de ${SCORE_MIN}.`),
+          h('p.ib-hint', `Chaque banquise a un minimum de poussées, calculé par un solveur. Score : ${SCORE_MAX} points, moins ${EXTRA_COST} par poussée au-delà du minimum et ${HINT_COST} par indice, jamais moins de ${SCORE_MIN}.`),
           h('p.ib-hint', '★★★ au minimum sans indice · ★★ jusqu’au minimum + 3 (ou au minimum avec des indices) · ★ au-delà. Annuler ne coûte rien : seule la solution finale compte.')),
         h('fieldset', h('legend', 'Vibrations'),
-          h('label.ib-check', haptic, h('span', 'Vibrer légèrement quand un meuble s’arrête'))),
+          h('label.ib-check', haptic, h('span', 'Vibrer légèrement quand un bloc s’arrête'))),
         h('fieldset', h('legend', 'Statistiques'),
           LEVELS.map((l) => {
             const s = stats[l.id];
             return h('p.ib-hint', h('b', `${l.label} (${l.size} × ${l.size}) : `),
-              s?.solved ? `${s.solved} salle${s.solved > 1 ? 's' : ''} réussie${s.solved > 1 ? 's' : ''} sur ${rooms(l.id).length}, score moyen ${Math.round(s.points / s.solved)}, ${s.three} à 3 étoiles` : 'aucune salle réussie');
+              s?.solved ? `${s.solved} banquise${s.solved > 1 ? 's' : ''} réussie${s.solved > 1 ? 's' : ''} sur ${rooms(l.id).length}, score moyen ${Math.round(s.points / s.solved)}, ${s.three} à 3 étoiles` : 'aucune banquise réussie');
           }),
           resetBtn),
         h('button.ib-btn.ib-btn-primary.ib-wide', { type: 'button', onclick: () => ctx.navigate() }, 'Retour au jeu'),
@@ -405,11 +411,11 @@ export function mount(container, ctx) {
     path = p || [];
     if (catalog) render();
   }
-  container.replaceChildren(topBar('Ice-block'), h('p.ib-loading', 'Chargement des salles…'));
+  container.replaceChildren(topBar('Ice-block'), h('p.ib-loading', 'Chargement des banquises…'));
   loadRooms().then(render, (e) => {
     console.error(e);
     if (destroyed) return;
-    container.replaceChildren(topBar('Ice-block'), h('p.ib-loading', 'Impossible de charger les salles. ',
+    container.replaceChildren(topBar('Ice-block'), h('p.ib-loading', 'Impossible de charger les banquises. ',
       h('button.ib-btn', { type: 'button', onclick: () => { catalog = null; loadRooms().then(render); } }, 'Réessayer')));
   });
 

@@ -1,10 +1,10 @@
-// Ice-block : générateur de salles en C (la recherche en largeur est trop lente en JavaScript pour le 10 × 10).
+// Ice-block : générateur de banquises en C (la recherche en largeur est trop lente en JavaScript pour le 10 × 10).
 // Compilé et lancé par scripts/ice-block-rooms.mjs. Mêmes règles que games/ice-block/logic.js :
-// un meuble poussé glisse jusqu'à un obstacle ; la salle est réussie quand un chemin de cases libres
-// relie la case du personnage (devant l'entrée) à la case devant la sortie.
+// un bloc de glace poussé glisse jusqu'à un obstacle ; la banquise est réussie quand un chemin de cases libres
+// relie la case devant la flèche d'entrée à la case devant la flèche de sortie (toutes deux libres).
 //
 // Usage : ice-block-gen n minLo minHi count seed mobLo mobHi fixLo fixHi limit
-// Sortie : une salle JSON par ligne { "n", "in", "out", "min", "sol", "p" } (sans nom ni id).
+// Sortie : une banquise JSON par ligne { "n", "in", "out", "min", "sol", "p" } (sans nom ni id).
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,10 +13,10 @@
 
 #define MAXP 40
 #define MAXN 12
-enum { CLASSEUR, ORDI, FAUTEUIL, PLANTE, BUREAU, MEUBLE, ETAGERE, COFFRE, BAIE, NTYPES };
-static const char *TNAME[NTYPES] = { "classeur", "ordi", "fauteuil", "plante", "bureau", "meuble", "etagere", "coffre", "baie" };
-static const int TLEN[NTYPES] = { 1, 1, 1, 1, 2, 2, 3, 1, 2 };
-static const int TFIX[NTYPES] = { 0, 0, 0, 0, 0, 0, 0, 1, 1 };
+enum { GLACE1, GLACE2, GLACE3, ROCHER1, ROCHER2, NTYPES };
+static const char *TNAME[NTYPES] = { "glace1", "glace2", "glace3", "rocher1", "rocher2" };
+static const int TLEN[NTYPES] = { 1, 2, 3, 1, 2 };
+static const int TFIX[NTYPES] = { 0, 0, 0, 1, 1 };
 static const int DR[4] = { -1, 1, 0, 0 }, DC[4] = { 0, 0, -1, 1 };
 static const char SIDES[4] = { 't', 'b', 'l', 'r' };
 
@@ -29,7 +29,7 @@ static uint64_t rnd64(void) { S ^= S << 13; S ^= S >> 7; S ^= S << 17; return S;
 static double rnd(void) { return (rnd64() >> 11) * (1.0 / 9007199254740992.0); }
 static int irand(int a, int b) { return a + (int)(rnd() * (b - a + 1)); }
 
-// ---------------------------------------------------------------- salle préparée
+// ---------------------------------------------------------------- banquise préparée
 typedef struct {
   int n, m;                 // taille, nombre de meubles mobiles
   int mob[MAXP];            // indice dans p des meubles mobiles
@@ -52,7 +52,7 @@ static void prepare(const Room *R, Prep *P, uint8_t *s0) {
     else { P->mob[P->m] = i; P->len[P->m] = TLEN[q->t]; P->vert[P->m] = q->v; s0[P->m] = (uint8_t)(q->r * n + q->c); P->m++; }
   }
   int r, c;
-  door(n, R->inS, R->inK, &r, &c); P->start = r * n + c; P->base[P->start] = -1;
+  door(n, R->inS, R->inK, &r, &c); P->start = r * n + c;
   door(n, R->outS, R->outK, &r, &c); P->exit = r * n + c;
 }
 
@@ -89,7 +89,7 @@ static int slide(const Prep *P, const int8_t *g, const uint8_t *s, int k, int d)
 
 static int isOpen(const Prep *P, const int8_t *g) {
   int n = P->n, q[MAXN * MAXN], seen[MAXN * MAXN] = { 0 };
-  if (g[P->exit] && P->exit != P->start) return 0;
+  if (g[P->exit] || g[P->start]) return 0;
   int head = 0, tail = 0;
   q[tail++] = P->start; seen[P->start] = 1;
   while (head < tail) {
@@ -111,6 +111,7 @@ static int isOpen(const Prep *P, const int8_t *g) {
 static void reach(const Prep *P, const int8_t *g, uint8_t *in) {
   int n = P->n, q[MAXN * MAXN], head = 0, tail = 0;
   memset(in, 0, n * n);
+  if (g[P->start]) { for (int i = 0; i < n * n; i++) in[i] = 1; return; } // entrée occupée : pas de raccourci
   q[tail++] = P->start; in[P->start] = 1;
   while (head < tail) {
     int v = q[head++], r = v / n, c = v % n;
@@ -193,7 +194,7 @@ static int solve(const Prep *P, const uint8_t *s0, int maxDepth, int *moves) {
 static int valid(const Room *R) {
   int n = R->n, used[MAXN * MAXN] = { 0 }, r, c;
   if (R->inS == R->outS) return 0;
-  door(n, R->inS, R->inK, &r, &c); used[r * n + c] = 1;
+  (void)r; (void)c;
   for (int i = 0; i < R->np; i++) {
     const Piece *q = &R->p[i];
     for (int k = 0; k < TLEN[q->t]; k++) {
@@ -207,7 +208,7 @@ static int valid(const Room *R) {
 
 static int randomMobileType(void) {
   double x = rnd();
-  return x < 0.5 ? irand(0, 3) : x < 0.65 ? BUREAU : x < 0.8 ? MEUBLE : ETAGERE;
+  return x < 0.55 ? GLACE1 : x < 0.85 ? GLACE2 : GLACE3;
 }
 
 static int placeRandom(Room *R, int t) {
@@ -228,7 +229,7 @@ static void drawRoom(Room *R, int n, int mobLo, int mobHi, int fixLo, int fixHi)
     R->inK = irand(1, n - 2); R->outK = irand(1, n - 2);
   } while (!valid(R));
   int nf = irand(fixLo, fixHi), nm = irand(mobLo, mobHi);
-  for (int k = 0; k < nf; k++) placeRandom(R, rnd() < 0.5 ? COFFRE : BAIE);
+  for (int k = 0; k < nf; k++) placeRandom(R, rnd() < 0.55 ? ROCHER1 : ROCHER2);
   for (int k = 0; k < nm; k++) placeRandom(R, randomMobileType());
 }
 
