@@ -1,10 +1,10 @@
-// Ice-block : glissement, passage, score et catalogue des salles.
+// Ice-block : glissement, passage, glissade, score et catalogue des banquises.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  LEVELS, TYPES, prepare, initialState, push, openPath, isOpen, solve, replay, scoreOf, starsOf,
-  decodeMoves, encodeMoves, trajectory, doorCell, cellsOf,
+  MODES, TYPES, prepare, initialState, push, openPath, isOpen, solve, replay, scoreOf, starsOf,
+  decodeMoves, encodeMoves, trajectory, doorCell, cellsOf, prepareGlide, glide, solveGlide, replayGlide,
 } from '../games/ice-block/logic.js';
 
 const data = JSON.parse(await readFile(new URL('../games/ice-block/data/rooms.json', import.meta.url), 'utf8'));
@@ -86,8 +86,9 @@ test('codage des poussées', () => {
 });
 
 test('chaque banquise : bien formée, fermée au départ, solution enregistrée valable et de la bonne longueur', () => {
-  const ranges = { 8: LEVELS[0].min, 10: LEVELS[1].min, zinzin: [3, 4] };
-  for (const [k, rooms] of Object.entries(data)) {
+  const ranges = { passage: MODES[0].min, zinzin: [3, 4] };
+  for (const k of ['passage', 'zinzin']) {
+    const rooms = data[k];
     for (const room of rooms) {
       const where = `${k} ${room.id}`;
       assert.notEqual(room.in[0], room.out[0], `${where} : entrée et sortie sur le même mur`);
@@ -109,8 +110,9 @@ test('chaque banquise : bien formée, fermée au départ, solution enregistrée 
   }
 });
 
-test('le minimum enregistré est bien le minimum (salles des défis et début du niveau Facile)', () => {
-  for (const room of [...data.zinzin, ...data['8'].slice(0, 12)]) {
+test('le minimum enregistré est bien le minimum (salles des défis et début du mode Passage)', () => {
+  // Au-delà, le solveur JS atteint sa limite sur certaines banquises 9 × 9 ; leur minimum est prouvé par le générateur en C.
+  for (const room of [...data.zinzin, ...data.passage.slice(0, 2)]) {
     const P = prepare(room);
     const res = solve(P, initialState(P), { limit: 400000 });
     assert.equal(res.moves?.length, room.min, `${room.id}`);
@@ -119,4 +121,61 @@ test('le minimum enregistré est bien le minimum (salles des défis et début du
 
 test('les types de meubles ont une longueur de 1 à 3', () => {
   for (const t of Object.values(TYPES)) assert.ok(t.len >= 1 && t.len <= 3);
+});
+
+// ---------------------------------------------------------------- Glissade
+// Banquise 5 × 5 : le cube part de l'entrée (en bas, colonne 0) et doit sortir en haut, colonne 4.
+//   . . . . .      R : rocher ; O : trou
+//   . . . . .
+//   R . . . .
+//   . . O . .
+//   . . . . .
+const GLIDE = { kind: 'glide', n: 5, in: ['b', 0], out: ['t', 4], rocks: [[2, 0]], holes: [[3, 2]] };
+
+test('glissade : le cube file jusqu’au premier rocher ou au bord', () => {
+  const G = prepareGlide(GLIDE);
+  assert.equal(G.start, 4 * 5 + 0, 'départ sur la case d’entrée');
+  const up = glide(G, G.start, 0);
+  assert.equal(up.to, 3 * 5 + 0, 'arrêté par le rocher');
+  assert.ok(!up.fall && !up.win);
+  assert.equal(glide(G, G.start, 2), null, 'contre le bord : rien ne bouge');
+  assert.equal(glide(G, G.start, 3).to, 4 * 5 + 4, 'jusqu’au bord droit');
+});
+
+test('glissade : un trou fait tomber le cube, qui revient à sa place', () => {
+  const G = prepareGlide(GLIDE);
+  const res = glide(G, 3 * 5 + 4, 2); // rangée du trou, depuis la droite
+  assert.ok(res.fall, 'il passe sur le trou');
+  assert.equal(res.to, 3 * 5 + 2);
+  assert.deepEqual(replayGlide(G, [0, 3]), { pos: 3 * 5 + 0, won: false }, 'la chute ne change pas la position');
+});
+
+test('glissade : on gagne en sortant par la brèche, et le solveur trouve le plus court chemin', () => {
+  const G = prepareGlide(GLIDE);
+  assert.equal(glide(G, G.start, 3).win, false);
+  const top = glide(G, 4 * 5 + 4, 0);
+  assert.ok(top.win, 'le cube file vers le haut depuis la colonne de sortie et sort');
+  assert.deepEqual(solveGlide(G), [3, 0]);
+  assert.equal(replayGlide(G, [3, 0]).won, true);
+});
+
+test('chaque banquise de Glissade : bien formée, solution enregistrée valable et minimale', () => {
+  const [lo, hi] = MODES[1].min;
+  for (const room of data.glissade) {
+    const where = `glissade ${room.id}`;
+    const G = prepareGlide(room);
+    const cells = [...room.rocks, ...room.holes].map(([r, c]) => r * room.n + c);
+    assert.equal(new Set(cells).size, cells.length, `${where} : rochers et trous superposés`);
+    assert.ok(!cells.includes(G.start) && !cells.includes(G.exit), `${where} : entrée ou sortie occupée`);
+    const sol = room.sol.split('.').map(Number);
+    assert.equal(sol.length, room.min, `${where} : longueur de la solution`);
+    assert.equal(replayGlide(G, sol).won, true, `${where} : la solution ne sort pas le cube`);
+    for (let pos = G.start, i = 0; i < sol.length; i++) {
+      const res = glide(G, pos, sol[i]);
+      assert.ok(res && !res.fall, `${where} : la solution fait tomber le cube`);
+      pos = res.to;
+    }
+    assert.equal(solveGlide(G).length, room.min, `${where} : minimum`);
+    assert.ok(room.min >= lo && room.min <= hi, `${where} : minimum hors de la fourchette`);
+  }
 });

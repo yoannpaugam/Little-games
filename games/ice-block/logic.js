@@ -7,11 +7,14 @@
 //   (libre) à la case de sortie (libre).
 // Une position : Uint8Array des cases d'ancrage (ligne × n + colonne) des blocs mobiles, dans l'ordre de `p`.
 
-export const LEVELS = [
-  { id: 8, label: 'Facile', size: 8, min: [5, 8] },
-  { id: 10, label: 'Difficile', size: 10, min: [10, 16] },
+// Deux modes, tous deux sur une banquise 9 × 9 :
+//   Passage  : pousser des blocs de glace pour ouvrir un chemin de l'entrée à la sortie ;
+//   Glissade : faire sortir un cube unique, sans le faire tomber dans les trous.
+export const MODES = [
+  { id: 'passage', label: 'Passage', size: 9, min: [8, 13] },
+  { id: 'glissade', label: 'Glissade', size: 9, min: [6, 15] },
 ];
-export const levelById = (id) => LEVELS.find((l) => l.id === Number(id)) || LEVELS[0];
+export const modeById = (id) => MODES.find((m) => m.id === id) || MODES[0];
 
 // Blocs de glace (mobiles) et rochers (fixes) : longueur en cases, nom
 export const TYPES = {
@@ -260,4 +263,81 @@ export function trajectory(P, moves) {
     keys.push(stateKey(s));
   }
   return keys;
+}
+
+// ================================================================ Glissade
+// Un seul cube, qui part de la case d'entrée. Poussé, il glisse jusqu'à un rocher ou au bord.
+// S'il passe sur un trou, il tombe : la poussée compte, et il revient là où il était.
+// Il gagne en franchissant la brèche de sortie (il doit glisser vers le large depuis la case de sortie).
+// Une banquise Glissade : { kind: 'glide', n, in: [côté, k], out: [côté, k], rocks: [[r, c]…], holes: [[r, c]…], min, sol }
+
+const OUT_DIR = { t: 0, b: 1, l: 2, r: 3 };
+
+export function prepareGlide(room) {
+  const n = room.n;
+  const [sr, sc] = doorCell(n, room.in), [er, ec] = doorCell(n, room.out);
+  return {
+    n, room, start: sr * n + sc, exit: er * n + ec, outDir: OUT_DIR[room.out[0]],
+    rocks: new Set(room.rocks.map(([r, c]) => r * n + c)),
+    holes: new Set(room.holes.map(([r, c]) => r * n + c)),
+  };
+}
+
+/**
+ * Pousse le cube de `pos` dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite).
+ * → null s'il ne bouge pas ; sinon { to, cells, fall, win } :
+ *   to : case d'arrivée (le trou s'il tombe), cells : cases traversées (arrivée comprise),
+ *   fall : il tombe dans un trou, win : il sort par la brèche de sortie.
+ */
+export function glide(G, pos, d) {
+  if (typeof d === 'string') d = DIR_KEYS.indexOf(d);
+  const n = G.n;
+  let r = (pos / n) | 0, c = pos % n;
+  const cells = [];
+  for (;;) {
+    const nr = r + DR[d], nc = c + DC[d];
+    if (nr < 0 || nr >= n || nc < 0 || nc >= n) {
+      if (r * n + c === G.exit && d === G.outDir) return { to: r * n + c, cells, fall: false, win: true };
+      break;
+    }
+    const v = nr * n + nc;
+    if (G.rocks.has(v)) break;
+    cells.push(v);
+    if (G.holes.has(v)) return { to: v, cells, fall: true, win: false };
+    r = nr; c = nc;
+  }
+  const to = r * n + c;
+  return to === pos ? null : { to, cells, fall: false, win: false };
+}
+
+/** Plus courte suite de directions qui fait sortir le cube depuis `pos` ; null s'il ne peut plus sortir. */
+export function solveGlide(G, pos = G.start) {
+  const prev = new Map([[pos, null]]);
+  const q = [pos];
+  for (let h = 0; h < q.length; h++) {
+    const p = q[h];
+    for (let d = 0; d < 4; d++) {
+      const res = glide(G, p, d);
+      if (!res || res.fall) continue;
+      if (res.win) {
+        const dirs = [d];
+        for (let x = p; prev.get(x); x = prev.get(x)[0]) dirs.push(prev.get(x)[1]);
+        return dirs.reverse();
+      }
+      if (!prev.has(res.to)) { prev.set(res.to, [p, d]); q.push(res.to); }
+    }
+  }
+  return null;
+}
+
+/** Rejoue des directions depuis le départ (les chutes ramènent le cube à sa place) → { pos, won }. */
+export function replayGlide(G, dirs) {
+  let pos = G.start, won = false;
+  for (const d of dirs) {
+    const res = glide(G, pos, d);
+    if (!res) continue;
+    if (res.win) { won = true; break; }
+    if (!res.fall) pos = res.to;
+  }
+  return { pos, won };
 }
