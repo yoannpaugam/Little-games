@@ -1,32 +1,29 @@
 // Ice-block : règles, glissement, passage et solveur. Sans DOM (testé par tests/ice-block.test.js).
 //
-// Une salle : { n, in: [côté, k], out: [côté, k], p: [[type, ligne, colonne, 'h' | 'v'], …], min, name }
-//   côté : 't' (haut), 'b' (bas), 'l' (gauche), 'r' (droite) ; k : rang de la case le long de ce mur.
-//   Le personnage se tient dans la case devant l'entrée : il ne bouge pas et bloque les meubles.
-//   La salle est réussie quand un chemin de cases libres relie la case du personnage à la case devant la sortie.
-// Une position : Uint8Array des cases d'ancrage (ligne × n + colonne) des meubles mobiles, dans l'ordre de `p`.
+// Une banquise : { n, in: [côté, k], out: [côté, k], p: [[type, ligne, colonne, 'h' | 'v'], …], min, name }
+//   côté : 't' (haut), 'b' (bas), 'l' (gauche), 'r' (droite) ; k : rang de la case le long de ce bord.
+//   Une flèche marque l'entrée, une autre la sortie. La case devant chaque flèche est une case comme les autres :
+//   un bloc peut s'y arrêter. La banquise est réussie quand un chemin de cases libres relie la case d'entrée
+//   (libre) à la case de sortie (libre).
+// Une position : Uint8Array des cases d'ancrage (ligne × n + colonne) des blocs mobiles, dans l'ordre de `p`.
 
 export const LEVELS = [
-  { id: 8, label: 'Facile', size: 8, min: [4, 7] },
-  { id: 10, label: 'Difficile', size: 10, min: [7, 10] },
+  { id: 8, label: 'Facile', size: 8, min: [5, 8] },
+  { id: 10, label: 'Difficile', size: 10, min: [10, 16] },
 ];
 export const levelById = (id) => LEVELS.find((l) => l.id === Number(id)) || LEVELS[0];
 
-// Meubles : longueur (en cases), fixe ou non, nom
+// Blocs de glace (mobiles) et rochers (fixes) : longueur en cases, nom
 export const TYPES = {
-  classeur: { len: 1, label: 'Classeur' },
-  ordi: { len: 1, label: 'Ordinateur' },
-  fauteuil: { len: 1, label: 'Fauteuil' },
-  plante: { len: 1, label: 'Plante' },
-  bureau: { len: 2, label: 'Bureau' },
-  meuble: { len: 2, label: 'Petite étagère' },
-  etagere: { len: 3, label: 'Grande étagère' },
-  coffre: { len: 1, fixed: true, label: 'Coffre (fixe)' },
-  baie: { len: 2, fixed: true, label: 'Baie de serveurs (fixe)' },
+  glace1: { len: 1, label: 'Glaçon' },
+  glace2: { len: 2, label: 'Bloc de glace' },
+  glace3: { len: 3, label: 'Grand bloc de glace' },
+  rocher1: { len: 1, fixed: true, label: 'Rocher' },
+  rocher2: { len: 2, fixed: true, label: 'Grand rocher' },
 };
 
-export const ROOM_NAMES = ['Les archives', 'L’open space', 'La salle des serveurs', 'La bibliothèque', 'L’accueil', 'La cafétéria',
-  'La salle de réunion', 'Le bureau du directeur', 'La comptabilité', 'Le service courrier', 'La salle de pause', 'Le service juridique'];
+export const ROOM_NAMES = ['Cap Nord', 'Baie d’Hudson', 'Mer de Weddell', 'Terre Adélie', 'Svalbard', 'Mer de Ross', 'Groenland',
+  'Détroit de Béring', 'Île de Baffin', 'Mer de Barents', 'Terre de Feu', 'Péninsule antarctique', 'Mer de Beaufort', 'Kerguelen'];
 
 export const DIRS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
 export const DIR_KEYS = ['up', 'down', 'left', 'right'];
@@ -44,7 +41,7 @@ export function starsOf(pushes, min, hints) {
   return 1;
 }
 
-/** Case du personnage (devant l'entrée) ou case devant la sortie. */
+/** Case d'entrée ou de sortie (devant la flèche). */
 export function doorCell(n, [side, k]) {
   if (side === 't') return [0, k];
   if (side === 'b') return [n - 1, k];
@@ -61,25 +58,24 @@ export function prepare(room) {
   const pieces = room.p.map(([type, r, c, o], i) => ({ i, type, len: TYPES[type]?.len || 1, o: o === 'v' ? 'v' : 'h', fixed: !!TYPES[type]?.fixed, r, c }));
   const mobile = pieces.filter((p) => !p.fixed).map((p) => p.i);
   const start = doorCell(n, room.in), exit = doorCell(n, room.out);
-  const base = new Int16Array(n * n); // -1 : élément fixe ou personnage
+  const base = new Int16Array(n * n); // -1 : rocher
   for (const p of pieces) if (p.fixed) for (const [r, c] of cellsOf(p, p.r, p.c)) base[r * n + c] = -1;
-  base[start[0] * n + start[1]] = -1;
   return { n, room, pieces, mobile, start, exit, base };
 }
 
-/** Cases couvertes par un meuble posé en (r, c). */
+/** Cases couvertes par un bloc posé en (r, c). */
 export function cellsOf(p, r, c) {
   const out = [];
   for (let k = 0; k < p.len; k++) out.push(p.o === 'h' ? [r, c + k] : [r + k, c]);
   return out;
 }
 
-/** Position de départ (Uint8Array des ancrages des meubles mobiles). */
+/** Position de départ (Uint8Array des ancrages des blocs mobiles). */
 export function initialState(P) {
   return Uint8Array.from(P.mobile.map((i) => P.pieces[i].r * P.n + P.pieces[i].c));
 }
 
-/** Grille d'occupation : 0 libre, -1 fixe ou personnage, k + 1 pour le k-ième meuble mobile. */
+/** Grille d'occupation : 0 libre, -1 rocher, k + 1 pour le k-ième bloc mobile. */
 export function occupancy(P, s) {
   const g = Int16Array.from(P.base);
   const n = P.n;
@@ -93,7 +89,7 @@ export function occupancy(P, s) {
 }
 
 /**
- * Distance parcourue par le meuble mobile k poussé dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite).
+ * Distance parcourue par le bloc mobile k poussé dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite).
  * 0 : il est bloqué.
  */
 export function slideDistance(P, g, s, k, d) {
@@ -122,7 +118,7 @@ export function slideDistance(P, g, s, k, d) {
   return dist;
 }
 
-/** Pousse le meuble mobile k dans la direction d : nouvelle position, ou null s'il est bloqué. */
+/** Pousse le bloc mobile k dans la direction d : nouvelle position, ou null s'il est bloqué. */
 export function push(P, s, k, d) {
   if (typeof d === 'string') d = DIR_KEYS.indexOf(d);
   const g = occupancy(P, s);
@@ -133,11 +129,11 @@ export function push(P, s, k, d) {
   return t;
 }
 
-/** Plus court chemin de cases libres du personnage à la sortie ([[r, c], …]), ou null. */
+/** Plus court chemin de cases libres de l'entrée à la sortie ([[r, c], …]), ou null. */
 export function openPath(P, s, g = occupancy(P, s)) {
   const n = P.n;
   const from = P.start[0] * n + P.start[1], to = P.exit[0] * n + P.exit[1];
-  if (g[to] && to !== from) return null;
+  if (g[to] || g[from]) return null;
   const prev = new Int16Array(n * n).fill(-2);
   prev[from] = -1;
   const q = [from];
@@ -162,10 +158,11 @@ export function openPath(P, s, g = occupancy(P, s)) {
 }
 export const isOpen = (P, s) => !!openPath(P, s);
 
-/** Cases atteignables depuis le personnage (1 = atteignable). */
+/** Cases atteignables depuis l’entrée (1 = atteignable). */
 function reachable(P, g) {
   const n = P.n, inR = new Uint8Array(n * n);
   const from = P.start[0] * n + P.start[1];
+  if (g[from]) return inR.fill(1); // entrée occupée : pas de raccourci possible
   const q = [from];
   inR[from] = 1;
   for (let h = 0; h < q.length; h++) {
@@ -180,7 +177,7 @@ function reachable(P, g) {
   }
   return inR;
 }
-/** Une case libérée par la poussée touche-t-elle la zone atteignable ? Sinon le passage ne peut pas s'ouvrir. */
+/** Une case libérée par la poussée touche-t-elle la zone atteignable ? Sinon le passage ne peut pas s’ouvrir. */
 function touches(P, inR, k, from, to) {
   const n = P.n, p = P.pieces[P.mobile[k]], v = p.o === 'v';
   const fr = (from / n) | 0, fc = from % n, tr = (to / n) | 0, tc = to % n;

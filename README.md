@@ -15,7 +15,7 @@ Application web **100 % statique** (HTML + CSS + JavaScript, sans framework ni b
 | ♀️ Pionnières | `games/women/` | ✅ jouable |
 | 📣 Dans la rue | `games/movements/` | ✅ jouable |
 | 🔎 Murdoku | `games/mole/` | ✅ jouable (grilles infinies) |
-| 🧊 Ice-block | `games/ice-block/` | ✅ jouable (2 niveaux, salles vérifiées par un solveur) |
+| 🧊 Ice-block | `games/ice-block/` | ✅ jouable (banquise, 2 niveaux vérifiés par un solveur) |
 | 🎲 Compète de zinzin | `games/zinzin/` | ✅ jouable (1 ou plusieurs téléphones) |
 
 ---
@@ -104,11 +104,19 @@ Une enquête par déduction, à grilles infinies. Une victime a été retrouvée
 
 ## 🧊 Ice-block
 
-Un puzzle de logique en solo. Dans une salle vue de dessus, les meubles glissent comme sur la glace : un meuble poussé file en ligne droite jusqu'au premier obstacle (autre meuble, élément fixe, personnage ou mur), sans pouvoir s'arrêter avant. Il faut ouvrir un passage de cases libres entre l'entrée, où attend le personnage, et la sortie dorée, avec le moins de poussées possible ; une ligne dorée trace alors le chemin. 2 niveaux : Facile 8 × 8 (150 salles) et Difficile 10 × 10. Annuler, Recommencer et Indice (le meilleur coup suivant, −25 points) sont en bas de l'écran ; le solveur signale aussi les impasses. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum. Les salles sont générées à l'avance par `scripts/ice-block-rooms.mjs`, qui compile et lance `scripts/ice-block-gen.c` (recherche en largeur en C) : chaque salle est gardée avec son minimum et une solution optimale, vérifiées par `tests/ice-block.test.js`. Le défi de Compète de zinzin est une petite salle 8 × 8 à ouvrir en 90 s.
+Un puzzle de logique en solo, sur une banquise. Les blocs de glace glissent : un bloc poussé file en ligne droite jusqu'au premier obstacle (autre bloc, rocher ou bord), sans pouvoir s'arrêter avant. Il faut ouvrir un passage de cases libres entre la flèche blanche (l'entrée) et la flèche orange (la sortie), avec le moins de poussées possible. Une ligne orange trace alors le chemin.
+
+2 niveaux :
+- Facile 8 × 8 : 120 banquises, minimum de 5 à 8 poussées ;
+- Difficile 10 × 10 : 50 banquises, minimum de 10 poussées ou plus.
+
+Annuler, Recommencer et Indice (le meilleur coup suivant, −25 points) sont en bas de l'écran, et le solveur signale les impasses. Score sur 1000 et 1 à 3 étoiles selon l'écart avec le minimum.
+
+Les banquises sont générées à l'avance par `scripts/ice-block-rooms.mjs`, qui compile et lance `scripts/ice-block-gen.c` (recherche en largeur en C). Chaque banquise est gardée avec son minimum et une solution optimale, et `tests/ice-block.test.js` les vérifie. Le défi de Compète de zinzin est une petite banquise 8 × 8 à ouvrir en 90 s.
 
 ## 🎲 Compète de zinzin
 
-Un jeu de plateau entre équipes : on lance le dé, le pion avance, et chaque case donne un défi court tiré d'un autre jeu (affiche floutée, visage, auteur d'un livre, pays à placer, chemin à retracer, nonogramme 5 × 5, race d'un chien, accomplissement d'une pionnière, événements à placer sur la frise, Murdoku 4 × 4, salle d'Ice-block à ouvrir) : tous les jeux de l'application ont leur défi. Tant que le défi n'est pas réussi, l'équipe reste sur la case ; pour gagner, il faut finir ses tours de plateau puis réussir 2 défis à la suite, dans 2 jeux choisis par l'équipe. On joue sur un seul téléphone ou avec un téléphone par équipe : code à 5 chiffres, salle d'attente, et tout le monde voit en direct le dé, les pions et le défi en cours. La synchronisation passe par deux relais MQTT publics (HiveMQ et EMQX), sans serveur à nous ; mqtt.js (MIT) est livré dans `games/zinzin/vendor/`. Règles dans `games/zinzin/logic.js`, testées par `tests/zinzin.test.js`. Le jeu reste toujours en avant-dernière position de l'accueil (`last: true`).
+Un jeu de plateau entre équipes : on lance le dé, le pion avance, et chaque case donne un défi court tiré d'un autre jeu (affiche floutée, visage, auteur d'un livre, pays à placer, chemin à retracer, nonogramme 5 × 5, race d'un chien, accomplissement d'une pionnière, événements à placer sur la frise, Murdoku 4 × 4, banquise d'Ice-block à ouvrir) : tous les jeux de l'application ont leur défi. Tant que le défi n'est pas réussi, l'équipe reste sur la case ; pour gagner, il faut finir ses tours de plateau puis réussir 2 défis à la suite, dans 2 jeux choisis par l'équipe. On joue sur un seul téléphone ou avec un téléphone par équipe : code à 5 chiffres, salle d'attente, et tout le monde voit en direct le dé, les pions et le défi en cours. La synchronisation passe par deux relais MQTT publics (HiveMQ et EMQX), sans serveur à nous ; mqtt.js (MIT) est livré dans `games/zinzin/vendor/`. Règles dans `games/zinzin/logic.js`, testées par `tests/zinzin.test.js`. Le jeu reste toujours en avant-dernière position de l'accueil (`last: true`).
 
 ## 🧩 Morceaux et 🧒 Portraits de jeunesse (modes de Visages)
 
@@ -199,13 +207,13 @@ games/dogs/              Le jeu « Chiens » (trouver la race d'après la photo)
   └─ SPEC.md             Spécification fonctionnelle du jeu
 games/movements/         Le jeu « Dans la rue » (frise des mouvements sociaux), autonome
   └─ data/evenements.json  124 événements
-games/ice-block/         Le jeu « Ice-block » (meubles qui glissent, passage à ouvrir), autonome
+games/ice-block/         Le jeu « Ice-block » (blocs de glace qui glissent, passage à ouvrir), autonome
   ├─ index.js            Vues (partie, réglages), indices, impasses, score
   ├─ logic.js            Glissement, passage, solveur, score (testé)
   ├─ board.js            Plateau : dessin, gestes, animations, ligne du passage (aussi pour Compète de zinzin)
-  ├─ art.js              Dessins SVG des meubles et du personnage
+  ├─ art.js              Contour de la banquise, fissures et flèches (les blocs et rochers sont en CSS)
   ├─ worker.js           Solveur dans un Web Worker (indices, impasses)
-  ├─ data/rooms.json     Salles 8 × 8, 10 × 10 et défis (scripts/ice-block-rooms.mjs)
+  ├─ data/rooms.json     Banquises 8 × 8, 10 × 10 et défis (scripts/ice-block-rooms.mjs)
   ├─ styles.css          Styles du jeu (préfixe .ib-)
   └─ SPEC.md             Spécification fonctionnelle du jeu
 games/mole/              Le jeu « Murdoku » (enquête par déduction, grilles infinies), autonome

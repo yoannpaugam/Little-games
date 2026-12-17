@@ -1,10 +1,11 @@
-// Ice-block : génère le catalogue des salles (games/ice-block/data/rooms.json).
+// Ice-block : génère le catalogue des banquises (games/ice-block/data/rooms.json).
 // La recherche se fait en C (scripts/ice-block-gen.c, compilé ici avec gcc) : en JavaScript, elle serait trop lente.
-// Chaque salle est tirée au hasard puis modifiée petit à petit tant que son minimum de poussées augmente,
+// Chaque banquise est tirée au hasard puis modifiée petit à petit tant que son minimum de poussées augmente,
 // jusqu'à entrer dans la fourchette de son niveau. Le minimum et une solution optimale sont enregistrés.
 //
 // Usage : node scripts/ice-block-rooms.mjs [niveau…]   (niveaux : 8, 10, zinzin ; tous par défaut)
 // Les autres niveaux du fichier existant sont gardés.
+// Option --parts=f1,f2 : construire un niveau à partir de sorties du générateur déjà enregistrées (un niveau à la fois).
 
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -15,11 +16,11 @@ import { ROOM_NAMES, prepare, initialState, replay, isOpen } from '../games/ice-
 const OUT = new URL('../games/ice-block/data/rooms.json', import.meta.url);
 const SRC = new URL('./ice-block-gen.c', import.meta.url).pathname;
 
-// n, minimum [de, à], nombre de salles, meubles mobiles [de, à], éléments fixes [de, à], limite de positions
+// n, minimum [de, à], nombre de banquises, blocs de glace [de, à], rochers [de, à], limite de positions
 export const PLANS = {
-  8: { n: 8, min: [4, 7], count: 150, mobile: [8, 11], fixed: [5, 8], limit: 400000, seed: 81 },
-  10: { n: 10, min: [7, 10], count: 80, mobile: [9, 12], fixed: [9, 13], limit: 400000, seed: 101 },
-  zinzin: { n: 8, min: [3, 4], count: 40, mobile: [7, 10], fixed: [5, 7], limit: 200000, seed: 7 },
+  8: { n: 8, min: [5, 8], count: 120, mobile: [5, 8], fixed: [7, 11], limit: 1000000, seed: 82 },
+  10: { n: 10, min: [10, 16], count: 50, mobile: [6, 10], fixed: [10, 18], limit: 2000000, seed: 102 },
+  zinzin: { n: 8, min: [3, 4], count: 40, mobile: [5, 8], fixed: [6, 9], limit: 300000, seed: 8 },
 };
 
 function rng(seed) {
@@ -48,29 +49,36 @@ async function build(key, bin) {
   const plan = PLANS[key];
   const workers = Math.max(1, Math.min(4, cpus().length));
   const share = Math.ceil(plan.count / workers);
-  console.log(`\n${key} : ${plan.count} salles ${plan.n}×${plan.n}, minimum de ${plan.min[0]} à ${plan.min[1]} (${workers} processus)`);
-  const parts = await Promise.all(Array.from({ length: workers }, (_, w) => run(bin, plan, share, plan.seed * 100 + w)));
+  console.log(`\n${key} : ${plan.count} banquises ${plan.n}×${plan.n}, minimum de ${plan.min[0]} à ${plan.min[1]} (${workers} processus)`);
+  // --parts=fichier1,fichier2 : reprendre des banquises déjà sorties par le générateur (une par ligne), sans relancer
+  const partsArg = process.argv.find((a) => a.startsWith('--parts='));
+  const parts = partsArg
+    ? partsArg.slice(8).split(',').map((f) => readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)))
+    : await Promise.all(Array.from({ length: workers }, (_, w) => run(bin, plan, share, plan.seed * 100 + w)));
   const rooms = parts.flat().slice(0, plan.count);
   // Vérification : la solution enregistrée ouvre bien le passage (son optimalité est garantie par le générateur)
   for (const r of rooms) {
     const P = prepare(r);
     const moves = r.sol.split('.').map(Number).map((x) => [x >> 2, x & 3]);
-    if (isOpen(P, initialState(P))) throw new Error('salle déjà ouverte');
+    if (isOpen(P, initialState(P))) throw new Error('banquise déjà ouverte');
     const end = replay(P, moves);
     if (!end || !isOpen(P, end) || moves.length !== r.min) throw new Error('solution invalide');
   }
-  // Progression : les salles les plus courtes d'abord, avec un peu de mélange
+  // Progression : les banquises les plus courtes d'abord, avec un peu de mélange
   const rnd = rng(plan.seed);
   return rooms.map((r) => [r.min + rnd() * 2.5, r]).sort((a, b) => a[0] - b[0])
-    .map(([, r], i) => ({ id: `${key}-${i + 1}`, name: ROOM_NAMES[Math.floor(rnd() * ROOM_NAMES.length)], ...r }));
+    .map(([, r], i) => ({ id: `b${key}-${i + 1}`, name: ROOM_NAMES[Math.floor(rnd() * ROOM_NAMES.length)], ...r }));
 }
 
-const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PLANS);
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const keys = args.length ? args : Object.keys(PLANS);
 const bin = join(tmpdir(), 'ice-block-gen');
 execFileSync('gcc', ['-O3', '-o', bin, SRC]);
 const data = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
-for (const k of keys) data[k] = await build(k, bin);
-const order = Object.keys(PLANS).filter((k) => data[k]);
-const lines = order.map((k) => `  ${JSON.stringify(k)}: [\n${data[k].map((r) => '    ' + JSON.stringify(r)).join(',\n')}\n  ]`);
-writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`);
+function save() {
+  const order = Object.keys(PLANS).filter((k) => data[k]);
+  const lines = order.map((k) => `  ${JSON.stringify(k)}: [\n${data[k].map((r) => '    ' + JSON.stringify(r)).join(',\n')}\n  ]`);
+  writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`);
+}
+for (const k of keys) { data[k] = await build(k, bin); save(); } // enregistré après chaque niveau
 console.log('\nÉcrit :', OUT.pathname);
