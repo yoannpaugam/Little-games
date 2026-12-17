@@ -9,8 +9,8 @@
 //   opts.onIntent(k, d) : le joueur veut pousser le bloc k (0 pour le cube) dans la direction d (0 haut, 1 bas, 2 gauche, 3 droite)
 //   opts.interactive : gestes actifs ; opts.haptics() : vibrations autorisées ? ; opts.onSelect(k)
 
-import { h } from '../../js/core/dom.js?v=1.63.0';
-import { TYPES, prepare, initialState, prepareGlide } from './logic.js?v=1.63.0';
+import { h } from '../../js/core/dom.js?v=1.64.0';
+import { TYPES, prepare, initialState, prepareGlide } from './logic.js?v=1.64.0';
 
 const DIR_NAMES = ['le haut', 'le bas', 'la gauche', 'la droite'];
 const NS = 'http://www.w3.org/2000/svg';
@@ -113,10 +113,8 @@ export function createBoard(room, opts = {}) {
     for (const t of tiles) Object.assign(t.el.style, { width: cell + 1 + 'px', height: cell + 1 + 'px', left: t.c * cell + 'px', top: t.r * cell + 'px' });
     Object.assign(grid.style, { left: cell + 'px', top: cell + 'px', width: n * cell + 'px', height: n * cell + 'px' });
     fixedList.forEach((p, j) => { const [ww, hh] = pieceSize(p); place(fixedEls[j], p.r, p.c, ww, hh, pad()); });
-    room.holes?.forEach(([r, c], j) => {
-      const [x, y] = xy(r, c), s = cell * 1.08;
-      Object.assign(holeEls[j].style, { width: s + 'px', height: s + 'px', transform: `translate(${x - cell * 0.04}px, ${y - cell * 0.04}px)` });
-    });
+    // Un trou est une case de sol complète (planche Gemini) : il remplace la case, à la même taille
+    room.holes?.forEach(([r, c], j) => place(holeEls[j], r, c, 1, 1));
     if (P) renderPieces(); else renderCube(cubePos);
     placeArrow(arrowIn, room.in, ROT_IN[room.in[0]]);
     placeArrow(arrowOut, room.out, ROT_OUT[room.out[0]]);

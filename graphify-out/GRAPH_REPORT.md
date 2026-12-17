@@ -1,7 +1,9 @@
 # Graph Report - little-games  (2026-12-17)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 123 files · ~254,316 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
 - 1377 nodes · 3124 edges · 52 communities
@@ -9,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ea9c009a`
+- Built from commit: `7a20fd58`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -86,10 +88,10 @@
   SECURITY.md → js/core/dom.js
 - `drawDie()` --calls--> `h()`  [EXTRACTED]
   games/zinzin/index.js → js/core/dom.js
-- `buildAnswers()` --calls--> `normalize()`  [EXTRACTED]
-  games/movie-posters/index.js → js/core/fuzzy.js
-- `compact()` --calls--> `normalize()`  [EXTRACTED]
-  games/movie-posters/index.js → js/core/fuzzy.js
+- `mount()` --calls--> `h()`  [EXTRACTED]
+  games/books/index.js → js/core/dom.js
+- `mount()` --calls--> `icon()`  [EXTRACTED]
+  games/books/index.js → js/core/dom.js
 
 ## Import Cycles
 - None detected.
@@ -308,16 +310,16 @@ Nodes (8): Agents, Architecture, Carte du code (Graphify), Contrat d'un jeu, Lit
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `h()` connect `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Géoquizz : carte, distances et tirage`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Nonogramme : grille, tirage et solveur logique`, `Ice-block : plateau en images, glissements et chute`, `Chiens : écran de jeu, tirage et photos`, `Ice-block : écran, modes, décor et réglages`, `Consignes pour Claude (CLAUDE.md)`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
-  _High betweenness centrality (0.200) - this node is a cross-community bridge._
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `h()` (e.g. with `Sécurité et données (détails dans `SECURITY.md`)` and `Protections en place`) actually correct?**
   _`h()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Affiches : écran de jeu, réponses et recherche des affiches` be split into smaller, more focused modules?**
   _Cohesion score 0.07093253968253968 - nodes in this community are weakly interconnected._
 - **Why does `icon()` connect `Géoquizz : carte, distances et tirage` to `Ice-block : règles, solveur, indices et tests`, `Affiches : écran de jeu, réponses et recherche des affiches`, `Livres : écran, réponses acceptées et tolérance aux fautes`, `Pionnières : écran de jeu, réponses et galerie`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Nonogramme : grille, tirage et solveur logique`, `Chiens : écran de jeu, tirage et photos`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : écran, modes, décor et réglages`, `Visages : écran Morceaux et jeunesse`, `Le chemin : grille, tirage du chemin et score`, `Murdoku : plan, indices, générateur et solveur`, `Compète de zinzin : plateau, règles, défis et réseau`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `Workflow GitHub « Morceaux historiques »` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `createBoard()` connect `Ice-block : plateau en images, glissements et chute` to `Ice-block : règles, solveur, indices et tests`, `Ice-block : écran de jeu, poussées, indices et bilan`, `Ice-block : script du catalogue des banquises`, `Dans la rue : frise, tirage et écrans (avec Visages et dom.js)`, `Ice-block : écran, modes, décor et réglages`, `Murdoku : plan, indices, générateur et solveur`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `Livres : écran, réponses acceptées et tolérance aux fautes` be split into smaller, more focused modules?**
   _Cohesion score 0.05924978687127025 - nodes in this community are weakly interconnected._
+- **Should `Géoquizz : carte, distances et tirage` be split into smaller, more focused modules?**
+  _Cohesion score 0.0624048706240487 - nodes in this community are weakly interconnected._

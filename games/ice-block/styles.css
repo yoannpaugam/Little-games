@@ -164,6 +164,7 @@
 .ib-piece, .ib-arrow, .ib-hole { position: absolute; left: 0; top: 0; background: center / 100% 100% no-repeat; }
 .ib-piece { will-change: transform; box-sizing: border-box; }
 .ib-hole { pointer-events: none; }
+.ib-hole { box-shadow: 0 0 0 .5px #9fcfe366; } /* garde le trait de la grille autour de la case */
 .ib-arrow { pointer-events: none; background-size: contain; filter: drop-shadow(0 1px 2px #0d3a55aa); z-index: 2; }
 .ib-ice { cursor: grab; outline: none; border-radius: calc(var(--cell) * .18); filter: drop-shadow(0 2px 2px #2d6f8f66); }
 .ib-ice.is-sel, .ib-ice:focus-visible { z-index: 2; filter: drop-shadow(0 0 2px var(--ib-orange)) drop-shadow(0 0 2px var(--ib-orange)) drop-shadow(0 0 8px #ff9a3caa); }
