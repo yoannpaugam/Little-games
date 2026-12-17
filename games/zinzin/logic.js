@@ -20,7 +20,7 @@ export const FINAL_COUNT = 2;    // à l'arrivée : 2 défis à réussir à la s
 // Durée de chaque défi (secondes), 10 s de plus pour tous depuis la 1.60.0
 export const DURATION = {
   affiches: 55, visages: 55, livres: 50, geoquizz: 60, chemin: 50, nonogramme: 100, pionnieres: 40,
-  chiens: 40, rue: 70, murdoku: 130,
+  chiens: 40, rue: 70, murdoku: 130, 'ice-block': 90,
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

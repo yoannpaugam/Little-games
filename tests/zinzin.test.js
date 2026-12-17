@@ -316,3 +316,11 @@ test('Murdoku : la graine tirée donne une grille', async () => {
   const p = ch.pick('murdoku', [], seq(0.1, 0.5, 0.9));
   assert.ok(Number.isInteger(p.seed));
 });
+
+test('Ice-block : le défi tire une petite salle du catalogue des défis', async () => {
+  const ch = await import('../games/zinzin/challenges.js');
+  const { readFile } = await import('node:fs/promises');
+  const rooms = JSON.parse(await readFile(new URL('../games/ice-block/data/rooms.json', import.meta.url), 'utf8')).zinzin;
+  assert.ok(ch.CHALLENGE_GAMES.includes('ice-block'));
+  assert.ok(rooms.length >= 20 && rooms.every((r) => r.n === 8 && r.min <= 4));
+});

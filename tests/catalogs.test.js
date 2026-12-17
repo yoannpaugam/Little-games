@@ -298,3 +298,21 @@ test('enquêtes d’origine de Murdoku', async () => {
   assert.deepEqual(errors, []);
 });
 
+
+test('salles d’Ice-block', async () => {
+  const { TYPES, ROOM_NAMES } = await import('../games/ice-block/logic.js');
+  const data = await load('games/ice-block/data/rooms.json');
+  const SIDES = ['t', 'b', 'l', 'r'];
+  const door = (v) => Array.isArray(v) && v.length === 2 && SIDES.includes(v[0]) && Number.isInteger(v[1]);
+  const piece = (v) => Array.isArray(v) && v.length === 4 && v[0] in TYPES && Number.isInteger(v[1]) && Number.isInteger(v[2]) && (v[3] === 'h' || v[3] === 'v');
+  const rules = {
+    id: [true, (v) => SLUG.test(v)], name: [true, (v) => ROOM_NAMES.includes(v)], n: [true, (v) => v === 8 || v === 10],
+    in: [true, door], out: [true, door], min: [true, (v) => Number.isInteger(v) && v >= 3 && v <= 14],
+    sol: [true, (v) => /^\d+(\.\d+)*$/.test(v)], p: [true, (v) => Array.isArray(v) && v.length > 0 && v.every(piece)],
+  };
+  assert.deepEqual(Object.keys(data).sort(), ['10', '8', 'zinzin']);
+  for (const [k, rooms] of Object.entries(data)) {
+    assert.ok(rooms.length >= 20, `${k} : trop peu de salles`);
+    assert.deepEqual(checkEntries(rooms, rules, `ice-block ${k}`), []);
+  }
+});
